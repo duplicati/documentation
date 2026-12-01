@@ -90,7 +90,10 @@ Configure multiple channels to receive alerts where your team will see them:
 * **Email** – Send alerts to validated email addresses.
 * **Discord** – Post alerts to a Discord channel.
 * **Slack** – Send notifications to a Slack workspace.
-* **Webhooks** – Integrate with custom endpoints or other services for advanced automation.
+* **Webhooks** – Integrate with custom endpoints or other services for advanced automation. See [webhook payload](webhook-payload.md) for the structured JSON a webhook sends.
+* **PSA tickets** – Keep one ticket per problem in ConnectWise PSA, Autotask PSA or HaloPSA. See [PSA ticketing](psa-ticketing.md).
+
+To read the status of machines and backups from another system, such as an RMM, see the [integration API](integration-api.md). [Integrations](integrations.md) gives an overview of the ways to connect another system.
 
 #### Delivery Status and Delivery Log
 
@@ -115,7 +118,7 @@ When 10 deliveries to a channel fail in a row, the console stops sending new not
 
 #### Webhook Signing Secrets
 
-Requests from a webhook channel are signed, so the receiver can verify that they come from the Duplicati Console. When you add a webhook, the console generates a signing secret and shows it once, after you save. Copy it and store it with the receiver before clicking **Done**, as it cannot be shown again.
+Requests from a webhook channel are signed, so the receiver can verify that they come from the Duplicati Console. See [verifying a request](webhook-payload.md#verifying-a-request) for code that does this. When you add a webhook, the console generates a signing secret and shows it once, after you save. Copy it and store it with the receiver before clicking **Done**, as it cannot be shown again.
 
 <figure><picture><source srcset="../.gitbook/assets/console-notifications-webhook-secret-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/console-notifications-webhook-secret-light.png" alt="The dialog that shows the signing secret once" width="500"></picture><figcaption></figcaption></figure>
 

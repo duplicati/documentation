@@ -105,6 +105,10 @@
 * [eDiscovery](duplicati-console/ediscovery.md)
 * [Backup monitoring](duplicati-console/backup-monitoring.md)
 * [Alert cases](duplicati-console/alert-cases.md)
+* [Integrations](duplicati-console/integrations.md)
+  * [Integration API](duplicati-console/integration-api.md)
+  * [PSA ticketing](duplicati-console/psa-ticketing.md)
+  * [Webhook payload](duplicati-console/webhook-payload.md)
 * [Restore test policies](duplicati-console/restore-test-policies.md)
 
 ## Backup destinations

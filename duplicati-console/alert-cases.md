@@ -65,7 +65,7 @@ The list shows the cases of the organization, with the most recently reported fi
 | Opened        | When the case opened. Hover to see the exact time.                                                                                    |
 | Last reported | When the problem was last reported. Hover to see the exact time.                                                                      |
 | Reports       | How many times the problem has been reported since the case opened, the first report included.                                       |
-| Status        | **Open** or **Resolved**. Hover over **Resolved** to see what closed the case, and when.                                              |
+| Status        | **Open** or **Resolved**. Hover over **Resolved** to see what closed the case, and when. An open case that is known to be dealt with also shows **Acknowledged**, see [acknowledged cases](alert-cases.md#acknowledged-cases). |
 
 ### Incidents
 
@@ -73,7 +73,7 @@ When a problem comes back after its case was resolved, the same case opens again
 
 ## The history of a case
 
-Select the history button on a case to see everything that happened to it, newest first, across all its incidents. Each entry tells when it happened, whether the case was opened, reported again or resolved, the incident, and what caused it, such as a backup report, the analysis of the backup, a restore test report or a restore test policy.
+Select the history button on a case to see everything that happened to it, newest first, across all its incidents. Each entry tells when it happened, whether the case was opened, reported again, acknowledged or resolved, the incident, and what caused it, such as a backup report, the analysis of the backup, a restore test report or a restore test policy.
 
 <figure><picture><source srcset="../.gitbook/assets/console-cases-history-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/console-cases-history-light.png" alt="The history of a missed backup case that has opened twice" width="600"></picture><figcaption></figcaption></figure>
 
@@ -91,6 +91,27 @@ Select **Resolve** on an open case to close it by hand, for example when the pro
 
 Cases that nothing will ever resolve are closed automatically. A case expires when the machine it belongs to is removed from the organization, or when the problem has not been reported again for 30 days, which covers a backup that was deleted from a machine that is still there.
 
+## Acknowledged cases
+
+A case that is open tells that the backup still has the problem. It does not tell whether anybody is working on it. When a case is **acknowledged**, the console knows that the problem is being dealt with, and stops repeating itself:
+
+* The case stays open, and each new report of the problem is still counted on it.
+* No **Alert Repeated** message is sent while the case is acknowledged, to any channel.
+* When the backup is well again, the case is resolved and **Alert Resolved** is sent as usual.
+
+<figure><picture><source srcset="../.gitbook/assets/console-cases-acknowledged-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/console-cases-acknowledged-light.png" alt="The list of cases with two acknowledged cases, and who acknowledged one of them shown on hover"></picture><figcaption></figcaption></figure>
+
+A case is acknowledged from the system the problem is handled in:
+
+* **Its ticket was closed in the PSA** – With [PSA ticketing](psa-ticketing.md#tickets-closed-in-the-ticketing-system) and a callback address, closing the ticket of a case by hand acknowledges the case.
+* **Another system** – A system that uses the [integration API](integration-api.md#acknowledge-an-alert) acknowledges the case, and can give its own reference, such as a ticket number.
+
+Hover over **Acknowledged** in the list to see who acknowledged the case, with which reference, and when. The history of the case has an **Acknowledged** entry as well.
+
+<figure><picture><source srcset="../.gitbook/assets/console-cases-history-acknowledged-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/console-cases-history-acknowledged-light.png" alt="The history of a case that was acknowledged when its ticket was closed, and reported again afterwards" width="600"></picture><figcaption></figcaption></figure>
+
+An acknowledgement belongs to the incident. If the case is resolved and the problem comes back, the new incident is not acknowledged, and its messages are sent again. A case cannot be acknowledged from the console itself; select **Resolve** to close a case that nobody intends to fix.
+
 ## Notifications
 
 Cases are tracked whether or not anybody is notified. To get a message when something happens to a case, add the alert events to a [notification channel](using-the-duplicati-console.md#notification-channels) under **Alert Center → Settings → Channels**:
@@ -104,7 +125,7 @@ Cases are tracked whether or not anybody is notified. To get a message when some
 In the list of events for a channel, the alert events are marked **Enterprise** when the organization does not have Enterprise, and **Disabled** when cases are turned off. A channel can subscribe to them anyway, but nothing is sent until cases are active.
 
 {% hint style="info" %}
-The alert events are well suited for a ticket system or an incident management tool connected through a webhook. Subscribe to **Alert Opened** to create a ticket, **Alert Resolved** to close it, and optionally **Alert Repeated** to add a comment. The alert case id and the incident number together identify one ticket: the id names the backup and the kind of problem, and the incident counts how many times the problem has opened. Each message also tells the machine, the backup, when the incident opened, and how many times the problem has been reported.
+The alert events are well suited for a ticket system or an incident management tool. For ConnectWise PSA, Autotask PSA and HaloPSA, the console can keep the tickets itself, see [PSA ticketing](psa-ticketing.md). For another system, connect it through a [webhook](webhook-payload.md): subscribe to **Alert Opened** to create a ticket, **Alert Resolved** to close it, and optionally **Alert Repeated** to add a comment. The alert case id and the incident number together identify one ticket: the id names the backup and the kind of problem, and the incident counts how many times the problem has opened. Each message also tells the machine, the backup, when the incident opened, and how many times the problem has been reported.
 {% endhint %}
 
 A channel can subscribe to both the alert events and the events of the individual reports, such as a failed backup. To avoid getting two messages for the same report, subscribe a channel to one or the other.
