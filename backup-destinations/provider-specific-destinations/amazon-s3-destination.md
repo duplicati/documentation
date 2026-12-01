@@ -43,6 +43,6 @@ Since Duplicati stable version 2.2, Duplicati recognizes data in Glacier and wil
 
 However, if you have retention enabled, you must set `--no-auto-compact` as Duplicati will otherwise attempt to download the files from cold storage, in order to compact them.
 
-Similarly, for a restore, you must manually move files from cold storage into the bucket before attempting the restore operation.
+Similarly, a restore needs the files it reads to be moved out of cold storage first. From canary 2.4.1.104, the [`unfreeze` command](../../duplicati-programs/command-line-interface-cli.md#restoring-from-archive-storage) asks S3 to bring back the files that a restore of the given files reads, with the AWS client (`--s3-client=aws`). S3 keeps the copy for `--s3-archive-restore-days` (7 by default) and brings it back with the retrieval tier set by `--s3-archive-restore-tier` (`Standard`, `Bulk` or `Expedited`; `Standard` by default). With an earlier version or another client, move the files out of cold storage manually before the restore.
 
 The storage classes that Duplicati treats as cold storage are set with `--s3-archive-classes`. The default is `DEEP_ARCHIVE,GLACIER,GLACIER_IR,SNOW`. This option only applies to the AWS client.
