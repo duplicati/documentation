@@ -16,6 +16,8 @@ Once way of running Duplicati with elevated privileges is to run it as a service
 
 When Duplicati runs as a Windows Service it will change the default to use the VSS service when running backup, such that locked files can be read.
 
+The service runs as a different account than the TrayIcon and has its own data folder, so it starts without any backups configured. If you already have backups set up as a user, see [Migrating between user and Windows Service](migrating-between-user-and-windows-service.md) for how to move them to the service.
+
 {% hint style="danger" %}
 When running Duplicati as a Windows Service this means Duplicati has full access to the machine, and you must be careful not to allow access to the service. Make sure that you do not store the password insecurely and do not enable remote access to Duplicati.
 {% endhint %}

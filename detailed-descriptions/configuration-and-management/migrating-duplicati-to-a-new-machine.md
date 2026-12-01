@@ -12,6 +12,8 @@ If you have moved to a new machine and want to restore files to the new machine,
 
 If you have access to backup configurations, jump to the [section for moving with backup configurations](migrating-duplicati-to-a-new-machine.md#backup-configurations-are-available). And if you have no configurations, jump to the [manual setup section](migrating-duplicati-to-a-new-machine.md#previous-machine-and-configurations-are-unavailable).
 
+If you are staying on the same Windows machine, but want to change between running Duplicati as a user and as a Windows Service, see [Migrating between user and Windows Service](../../platform-specific-guides/using-duplicati-with-windows/migrating-between-user-and-windows-service.md).
+
 ## Previous machine is still available
 
 If the previous machine is still accessible, you can copy over the contents of the `Duplicati` folder containing the configuration database `Duplicati-server.sqlite` and the other support database. This approach is by far the fastest as Duplicati has all the information and does not need to check up with the remote storage.
