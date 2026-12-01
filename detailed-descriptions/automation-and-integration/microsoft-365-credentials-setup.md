@@ -137,6 +137,54 @@ Chat.Read.All
 
 If you do not want to back up some types of data, such as Teams chats, you can leave out the permissions for those types and exclude the types in the backup configuration. See the [API permissions reference](office-365-backup-and-restore.md#api-permissions-reference) for what each permission is used for, and which permissions are needed for each data type.
 
+#### Additional permissions for the Microsoft Entra ID directory
+
+From Canary 2.4.1.105, the backup can also include the [Microsoft Entra ID directory](office-365-backup-and-restore.md#microsoft-entra-id-directory), which is the configuration of the tenant, such as users, groups, roles, app registrations and Conditional Access policies. The directory is not included by default. If you add `Directory` to the included root types of the backup, add these permissions as well, in the same way as the permissions above:
+
+{% tabs %}
+{% tab title="Backup only" %}
+```
+Directory.Read.All
+Policy.Read.All
+Policy.Read.PermissionGrant
+RoleManagement.Read.Directory
+```
+{% endtab %}
+
+{% tab title="Restore only" %}
+```
+User.DeleteRestore.All
+AdministrativeUnit.ReadWrite.All
+Application.ReadWrite.All
+AppRoleAssignment.ReadWrite.All
+DelegatedPermissionGrant.ReadWrite.All
+Policy.ReadWrite.ConditionalAccess
+RoleManagement.ReadWrite.Directory
+```
+{% endtab %}
+
+{% tab title="Backup and restore" %}
+```
+Directory.Read.All
+Policy.Read.All
+Policy.Read.PermissionGrant
+User.DeleteRestore.All
+AdministrativeUnit.ReadWrite.All
+Application.ReadWrite.All
+AppRoleAssignment.ReadWrite.All
+DelegatedPermissionGrant.ReadWrite.All
+Policy.ReadWrite.ConditionalAccess
+RoleManagement.ReadWrite.Directory
+```
+{% endtab %}
+{% endtabs %}
+
+{% hint style="danger" %}
+The restore permissions for the directory are highly privileged. An application that holds them can grant itself any role or permission in the tenant, including Global Administrator. Use a separate app registration for restoring the directory, and grant these permissions only for the time it takes to restore.
+{% endhint %}
+
+Conditional Access requires a Microsoft Entra ID P1 license in the tenant, and Privileged Identity Management requires Microsoft Entra ID P2. Without the license, those parts of the directory are left out of the backup, even if the permissions are granted. This is logged as an information message, and not as a warning.
+
 ### Step 4: Grant admin consent
 
 Application permissions are not active until an administrator has consented to them for the tenant.

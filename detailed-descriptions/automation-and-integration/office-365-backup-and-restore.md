@@ -28,6 +28,7 @@ A license is required to use Microsoft 365 backup in production. Contact Duplica
 * **Shared mailboxes**: Shared mailboxes within the tenant are detected and enumerated automatically. Unlicensed shared mailboxes do not count toward the license limit.
 * **SharePoint subsites**: Subsites beneath a site collection are included in the backup.
 * **Classification filtering**: Users, sites and groups can be filtered at the top level based on their classification using `--office365-included-user-classifications`, `--office365-included-site-classifications`, and `--office365-included-group-classifications`.
+* **Microsoft Entra ID directory**: The configuration of the tenant's directory, such as users, groups, roles, app registrations and Conditional Access policies, can be included in the backup and restored. This is not included by default, see [Microsoft Entra ID directory](office-365-backup-and-restore.md#microsoft-entra-id-directory).
 
 ### Configure Microsoft 365 backup
 
@@ -69,13 +70,16 @@ When making backups of a Microsoft 365 tenant, the advanced option `--store-meta
 
 | Parameter                          | Description                                                                                                                                                                                                                                                                                                                                         |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--office365-included-root-types`            | The different root types to include for backups. The default setting is to include all types: `Users`, `Groups` and `Sites`                                                                                                                                                                                                                         |
+| `--office365-included-root-types`            | <p>The different root types to include for backups. The default settings include: <code>Users</code>, <code>Groups</code> and <code>Sites</code>.<br><br>Not included by default, but can be added from Canary 2.4.1.105: <code>Directory</code>, which holds the <a href="office-365-backup-and-restore.md#microsoft-entra-id-directory">Microsoft Entra ID directory</a></p> |
+| `--office365-included-directory-types`       | <p>The parts of the Microsoft Entra ID directory to include in backups when the <code>Directory</code> root type is included. The default setting is to include all parts: <code>Organization</code>, <code>Users</code>, <code>Groups</code>, <code>AdministrativeUnits</code>, <code>Roles</code>, <code>Applications</code>, <code>ConditionalAccess</code>, <code>Policies</code> and <code>Devices</code>.<br><br>Available from Canary 2.4.1.105.</p> |
 | `--office365-included-user-types`            | <p>The data types to include from users in backups. The default settings include: <code>Profile</code>, <code>Mailbox</code>, <code>Calendar</code>, <code>Contacts</code>, <code>Planner</code> and <code>Chats</code>. <br><br>Not included by default, but can be added: <code>Tasks</code> and <code>Notes</code></p> |
 | `--office365-included-group-types`           | <p>The data types to include from groups in backups. The default settings include: <code>Mailbox</code>, <code>Files</code>, <code>Planner</code> and <code>Teams</code>.<br><br>Not included by default, but can be added: <code>Calendar</code> and <code>Notes</code></p>                                              |
 | `--office365-included-user-classifications`  | <p>Top-level filter for users based on classification. A comma-separated list (flags) of: <code>Licensed</code>, <code>Unlicensed</code>, <code>SharedMailboxWithStorage</code>, <code>SharedMailboxWithoutStorage</code>. When set, only users matching the classification are included.</p>                                                      |
 | `--office365-included-group-classifications` | Top-level filter for groups based on classification. A comma-separated list (flags) of: `Unified` (Microsoft 365 group), `NotUnified` (security group or distribution list). When set, only groups matching the classification are included.                                                                                                       |
 | `--office365-included-site-classifications`  | Top-level filter for sites based on classification. A comma-separated list (flags) of: `Group` (group-connected team site), `Classic` (non-group team site), `Communication` (modern communication site), `Personal` (OneDrive for Business site), `Other`. When set, only sites matching the classification are included.                       |
 | `--office365-ignore-existing`                | When restoring data into a tenant the default is to check for existing data to avoid creating duplicates. Use this option to always recreate data in the destination.                                                                                                                                                                               |
+| `--office365-directory-keep-conditional-access-state` | When restoring the Microsoft Entra ID directory, a Conditional Access policy that has to be created or brought back from the deleted items is left in report-only mode, and a policy that still exists keeps its current state. Use this option to restore the policies with the state they had in the backup. Available from Canary 2.4.1.105. |
+| `--office365-directory-restore-role-assignments`      | When restoring the Microsoft Entra ID directory, role assignments are not created. Use this option to restore role assignments, eligible role assignments and the scoped role members of administrative units. Available from Canary 2.4.1.105. |
 
 #### Permission types
 
@@ -123,6 +127,13 @@ The full list of required permissions is in the [API permissions reference](offi
 | SharePoint lists      | ✅      | ✅            | Including list items                                                         |
 | List item attachments | ✅      | ✅            | File attachments                                                             |
 | Shared mailboxes      | ✅      | ✅            | Detected and enumerated within the tenant; excluded from license count unless licensed |
+| Entra ID users and groups | ✅  | ✅            | Not included by default, add `Directory` to the included root types. From Canary 2.4.1.105 |
+| Entra ID administrative units | ✅ | ✅         | Including members. Scoped role members are only restored when role assignments are |
+| Entra ID app registrations | ✅ | ⚠️           | Including service principals and permission grants. Secrets and certificate keys cannot be read, and have to be created again |
+| Entra ID roles        | ✅      | ⚠️           | Custom role definitions are restored. Role assignments are only restored with `--office365-directory-restore-role-assignments` |
+| Conditional Access    | ✅      | ⚠️           | Policies, named locations, authentication strengths and contexts. Policies that are recreated are left in report-only mode by default |
+| Entra ID tenant policies | ✅   | ❌            | Backup only. Includes the organization, domains, licenses, and tenant-wide policies          |
+| Entra ID devices      | ✅      | ❌            | Backup only. Devices have to be registered again                                             |
 
 ### Backup and restore details by type
 
@@ -286,6 +297,73 @@ To-Do is not included in backups by default. Add `Tasks` to `--office365-include
 * List items captured with attachments.
 * Lists and items restored with field values and attachments.
 
+#### Microsoft Entra ID directory
+
+{% hint style="info" %}
+Backup and restore of the Microsoft Entra ID directory is available from Canary 2.4.1.105. It is not included in backups by default. Add `Directory` to `--office365-included-root-types` to include it, and grant the [additional permissions](office-365-backup-and-restore.md#microsoft-entra-id-directory-permissions) to the app registration.
+{% endhint %}
+
+The directory is the configuration of the tenant itself, as opposed to the content that users create. It is stored in a `directory` folder next to the `users`, `groups` and `sites` folders. The existing `users` and `groups` folders hold the content of each user and group, such as mail and files, while the `directory` folder holds the directory objects themselves, including the ones that have no content, such as security groups.
+
+The directory is part of the Microsoft 365 backup license, and the objects in it do not count toward the license limit.
+
+Use `--office365-included-directory-types` to choose which parts of the directory to include:
+
+| Directory type        | Contents                                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Organization`        | The organization settings, the domains, and the subscribed licenses                                                                              |
+| `Users`               | All user accounts, including guests, with their manager and directly assigned licenses                                                           |
+| `Groups`              | All groups, including security groups and distribution lists, with their members and owners                                                      |
+| `AdministrativeUnits` | Administrative units with their members and scoped role members                                                                                  |
+| `Roles`               | Role definitions, role assignments, eligible and time-bound assignments from Privileged Identity Management, and the role management policies    |
+| `Applications`        | App registrations with their owners and federated credentials, service principals with their owners and app role assignments, and delegated permission grants |
+| `ConditionalAccess`   | Conditional Access policies, named locations, authentication strengths and authentication contexts                                               |
+| `Policies`            | The tenant-wide policies, such as the authorization, authentication methods, cross-tenant access, token lifetime and app management policies     |
+| `Devices`             | Registered and joined devices with their owners and users                                                                                        |
+
+**Backup**
+
+* Each object is stored as a JSON file named after the ID of the object. An object with related items, such as the members and owners of a group, is stored as a folder named after the ID, with a separate JSON file for each kind of related item.
+* The directory is read again in full for each backup. Objects that have not changed do not take up additional space in the backup.
+* If a part of the directory cannot be read because a permission is missing, a warning is logged and that part is left out of the backup, while the rest is backed up.
+* If the tenant does not have the license for a feature, that part is left out of the backup with an information message instead of a warning, as there is nothing of that kind to back up. Privileged Identity Management, which covers the eligible and time-bound role assignments and the role management policies, requires Microsoft Entra ID P2 or Microsoft Entra ID Governance. Conditional Access requires Microsoft Entra ID P1.
+* Secrets cannot be read through the Graph API, so user passwords, client secrets, and the private keys of certificates are not part of the backup.
+
+**Restore**
+
+* The restore target must be the `directory` folder of a tenant. Directory items cannot be restored into a user, group or site.
+* An object that exists in the tenant is updated with the properties from the backup. Use `--office365-ignore-existing` to leave existing objects untouched.
+* An object that was deleted, and is still among the deleted items of the tenant, is brought back with its original ID and then updated.
+* An object that no longer exists is created again and gets a new ID. References to it from other objects in the same restore, such as memberships, are updated to the new ID.
+* The restore only adds. Members, owners and assignments that exist in the tenant, but are not in the backup, are left in place, and properties that are empty in the backup are not cleared in the tenant.
+* A user that is created again gets a random password, which is not written to the log. An administrator has to reset the password before the account can be used.
+* An app registration that is created again gets a new application (client) ID, and its secrets and certificates have to be created again.
+* The directory is restored before the content, so that a user or group that is created again can receive its content in the same restore.
+
+{% hint style="warning" %}
+A Conditional Access policy that refers to accounts or locations that have changed since the backup was made can lock every user out of the tenant. For this reason, a policy that has to be created or brought back from the deleted items is left in **report-only** mode, and a policy that still exists keeps its current state. Review the restored policies and enable them manually, or set `--office365-directory-keep-conditional-access-state` to restore the policies with the state they had in the backup.
+{% endhint %}
+
+{% hint style="warning" %}
+Role assignments grant privileges that may have been removed on purpose since the backup was made. They are not restored unless `--office365-directory-restore-role-assignments` is set. The option covers role assignments, eligible role assignments, and the scoped role members of administrative units. Custom role definitions are restored without the option, as a definition does not grant anything by itself.
+{% endhint %}
+
+**Not restored**
+
+The following is included in the backup, and can be restored to a local disk for inspection, but is not written back to a tenant. The restore logs a warning with the number of items that were left out:
+
+* The organization settings, domains and subscribed licenses.
+* The tenant-wide policies and the role management policies.
+* Time-bound active role assignments from Privileged Identity Management.
+* Devices, which have to be registered or joined again.
+
+The following objects are skipped with a warning for each object:
+
+* Users and groups that are synchronized from an on-premises Active Directory, as they have to be changed there.
+* Guest users that are no longer among the deleted items, as they have to be invited again.
+* Distribution lists and mail-enabled security groups, as they cannot be created through the Graph API.
+* Managed identities, as they are created by the Azure resource they belong to.
+
 ### Technical limitations
 
 #### API limitations
@@ -307,6 +385,7 @@ To-Do is not included in backups by default. Add `Tasks` to `--office365-include
 | To-Do (user `Tasks`)     | Excluded | Add `Tasks` to `--office365-included-user-types`           |
 | OneNote (user `Notes`)   | Excluded | Add `Notes` to `--office365-included-user-types`           |
 | OneNote (group `Notes`)  | Excluded | Add `Notes` to `--office365-included-group-types`          |
+| Entra ID directory (root `Directory`) | Excluded | Add `Directory` to `--office365-included-root-types` |
 | Group calendar           | Excluded | Not supported. The Graph API only allows delegated permissions |
 | All others               | Included | Remove the type from the included types to exclude it      |
 
@@ -373,6 +452,51 @@ The Teams-specific permissions `Team.ReadBasic.All`, `Channel.ReadBasic.All`, `T
 {% hint style="info" %}
 Channel messages are restored in migration mode, which requires `Teamwork.Migrate.All`. `ChannelMessage.Read.All` is required for both backup and restore, because the restore reads existing messages to detect duplicates. `Chat.Read.All` is only needed for backup, as user chats cannot be restored into a tenant.
 {% endhint %}
+
+#### Microsoft Entra ID directory permissions
+
+These permissions are only needed if `Directory` is added to `--office365-included-root-types`, which is possible from Canary 2.4.1.105. They are granted in addition to the permissions above, and the permission check only reports them when the `Directory` root type is included.
+
+For backup:
+
+```
+Directory.Read.All
+Policy.Read.All
+Policy.Read.PermissionGrant
+RoleManagement.Read.Directory
+```
+
+For restore:
+
+```
+User.DeleteRestore.All
+AdministrativeUnit.ReadWrite.All
+Application.ReadWrite.All
+AppRoleAssignment.ReadWrite.All
+DelegatedPermissionGrant.ReadWrite.All
+Policy.ReadWrite.ConditionalAccess
+RoleManagement.ReadWrite.Directory
+```
+
+An app registration used for both backup and restore needs both lists, except `RoleManagement.Read.Directory`, which is covered by `RoleManagement.ReadWrite.Directory`. Restoring users and groups in the directory uses `User.ReadWrite.All` and `Group.ReadWrite.All` from the regular restore permissions.
+
+{% hint style="danger" %}
+The restore permissions for the directory are highly privileged. An application with `RoleManagement.ReadWrite.Directory`, `Application.ReadWrite.All` or `AppRoleAssignment.ReadWrite.All` can grant itself any role or permission in the tenant, including Global Administrator. Use a separate app registration for restore, and grant these permissions only for the time it takes to restore.
+{% endhint %}
+
+| Permission                               | Backup | Restore | Used for                                                                                                       |
+| ---------------------------------------- | ------ | ------- | -------------------------------------------------------------------------------------------------------------- |
+| `Directory.Read.All`                     | ✅      |         | Read users, groups, administrative units, roles, app registrations, service principals, and devices            |
+| `Policy.Read.All`                        | ✅      |         | Read Conditional Access policies, named locations, and the tenant-wide policies                                |
+| `Policy.Read.PermissionGrant`            | ✅      |         | Read the permission grant policies, which `Policy.Read.All` does not cover                                     |
+| `RoleManagement.Read.Directory`          | ✅      |         | Read eligible and time-bound role assignments and the role management policies                                 |
+| `User.DeleteRestore.All`                 |        | ✅       | Bring back deleted users from the deleted items                                                                |
+| `AdministrativeUnit.ReadWrite.All`       |        | ✅       | Create and update administrative units and their members                                                       |
+| `Application.ReadWrite.All`              |        | ✅       | Create, update, and bring back app registrations and service principals                                        |
+| `AppRoleAssignment.ReadWrite.All`        |        | ✅       | Restore app role assignments                                                                                   |
+| `DelegatedPermissionGrant.ReadWrite.All` |        | ✅       | Restore delegated permission grants                                                                            |
+| `Policy.ReadWrite.ConditionalAccess`     |        | ✅       | Create, update, and bring back Conditional Access policies, named locations, authentication strengths and contexts |
+| `RoleManagement.ReadWrite.Directory`     |        | ✅       | Create custom role definitions, role assignments, and groups that can be assigned to roles                     |
 
 #### Permission details
 
@@ -507,6 +631,12 @@ If not using the UI to pick the destination, the commandline syntax looks like t
 --restore-path="@office365://users/{target-user-id}?office365-tenant-id=..."
 --restore-path="@office365://groups/{target-group-id}?office365-tenant-id=..."
 --restore-path="@office365://sites/{target-site-id}?office365-tenant-id=..."
+```
+
+The Microsoft Entra ID directory is restored to the `directory` folder of the tenant, and the options for the directory restore are added to the same URL:
+
+```
+--restore-path="@office365://directory?office365-tenant-id=...&office365-directory-restore-role-assignments=true"
 ```
 
 ### Best practices
