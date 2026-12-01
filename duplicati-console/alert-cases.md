@@ -99,7 +99,7 @@ A case that is open tells that the backup still has the problem. It does not tel
 * No **Alert Repeated** message is sent while the case is acknowledged, to any channel.
 * When the backup is well again, the case is resolved and **Alert Resolved** is sent as usual.
 
-<figure><picture><source srcset="../.gitbook/assets/console-cases-acknowledged-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/console-cases-acknowledged-light.png" alt="The list of cases with two acknowledged cases, and who acknowledged one of them shown on hover"></picture><figcaption></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/console-cases-acknowledged-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/console-cases-acknowledged-light.png" alt="The list of cases, two of them acknowledged"></picture><figcaption></figcaption></figure>
 
 A case is acknowledged from the system the problem is handled in:
 
