@@ -73,7 +73,7 @@ Some Docker setups may not be able to set the permissions and will need to apply
 
 ### Limited access to temporary files
 
-From stable 2.4.1.2, the temporary files and folders that Duplicati creates, in the system temporary folder or in the folder set with `--tempdir`, are limited in the same way: on Windows to the current user, the Administrator and the System account, and on Linux/MacOS to the current user. A temporary file is only created when no file exists at its path, so a file that another user placed there is not used.
+From canary 2.4.1.104 (2026-12-05), beta 2.4.2.0 and stable 2.4.1.2, the temporary files and folders that Duplicati creates, in the system temporary folder or in the folder set with `--tempdir`, are limited in the same way: on Windows to the current user, the Administrator and the System account, and on Linux/MacOS to the current user. A temporary file is only created when no file exists at its path, so a file that another user placed there is not used.
 
 If the temporary folder is on a file system without permissions, such as FAT on a RAM disk, Duplicati logs a warning once and continues without the protection.
 
