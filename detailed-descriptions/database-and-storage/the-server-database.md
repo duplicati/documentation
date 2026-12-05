@@ -71,6 +71,12 @@ To force the correct permissions on an existing data folder, use the [ConfigureT
 
 Some Docker setups may not be able to set the permissions and will need to apply `DUPLICATI__ALLOW_INSECURE_DATAFOLDER=true` in the image to run without the protections.
 
+### Limited access to temporary files
+
+From canary 2.4.1.104 (2026-12-05), beta 2.4.2.0 and stable 2.4.1.2, the temporary files and folders that Duplicati creates, in the system temporary folder or in the folder set with `--tempdir`, are limited in the same way: on Windows to the current user, the Administrator and the System account, and on Linux/MacOS to the current user. A temporary file is only created when no file exists at its path, so a file that another user placed there is not used.
+
+If the temporary folder is on a file system without permissions, such as FAT on a RAM disk, Duplicati logs a warning once and continues without the protection.
+
 ### Database location on Windows
 
 The default location for users running Duplicati is `%LOCALAPPDATA%\Duplicati` which usually resolves to something like `C:\Users\username\AppData\Local\Duplicati`. This folder is the non-roaming folder. Older versions of Duplicati used `%APPDATA%\Duplicati` which is the roaming folder, causing files to be synchronized across machines. However, since Duplicati is not meant to be an app that is useful for roaming, it is now using the non-roaming folder.
