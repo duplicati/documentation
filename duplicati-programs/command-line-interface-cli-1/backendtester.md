@@ -37,7 +37,7 @@ The BackendTester binary is called `Duplicati.CommandLine.BackendTester.exe` and
 Usage: <protocol>://<username>:<password>@<path>
 Example: ftp://user:pass@server/folder
 
-Supported backends: aliyunoss,azure,b2,box,duplicati,dropbox,ftp,aftp,file,gcs,googledrive,e2,jottacloud,mega,msgroup,movistarcloud,onedrivev2,openstack,rclone,s3,ssh,od4b,mssp,sharepoint,storj,tahoe,cos,webdav,pcloud,smb,cifs,filen,filejump,drimecloud
+Supported backends: aliyunoss,azure,b2,box,duplicati,dropbox,ftp,aftp,file,gcs,googledrive,e2,jottacloud,mega,msgroup,onedrivev2,openstack,rclone,s3,ssh,od4b,mssp,sharepoint,storj,tahoe,cos,webdav,pcloud,smb,cifs,filen,filejump,drimecloud
 
  --reruns (Integer): The number of test runs to perform
    A number that describes how many times the test is performed

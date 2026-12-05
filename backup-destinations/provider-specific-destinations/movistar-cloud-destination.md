@@ -4,8 +4,8 @@ description: This page describes the Movistar Cloud storage destination
 
 # Movistar Cloud Destination
 
-{% hint style="info" %}
-This destination is marked as untested, as it can only be used by Movistar customers and the Duplicati team does not have an account to test it with. It is hidden from the destination list in the user interface, see [deprecated and untested destinations](../destination-overview.md#deprecated-and-untested-destinations).
+{% hint style="danger" %}
+The Movistar Cloud destination has been **removed**, as it has not worked since the service started to require multi-factor authentication (canary 2.4.1.104 of 2026-12-05 and beta 2.4.2.0; stable 2.4.1.2 still has it). The `movistarcloud://` URL is no longer recognized. A WebDAV proxy for the service, such as [MovistarWebDAVProxy](https://github.com/uniextra/MovistarWebDAVProxy), can be used with the [WebDAV destination](../standard-based-destinations/webdav-destination.md). This page is kept for reference only.
 {% endhint %}
 
 Duplicati supports storing backups in Movistar Cloud (also known as MiCloud or Zefiro), the cloud storage offered by the Spanish provider Movistar. The destination uses an unofficial REST integration and was contributed by the community. It is available from canary 2.3.0.103 and stable 2.4.0.0.
