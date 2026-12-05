@@ -105,7 +105,7 @@ The delete is queued in the server like other tasks. By default only the configu
 
 ## Pausing and resuming the server
 
-A common use for the ServerUtil is to pause and resume the server, which can be done to avoid running backups during peak hours. To pause the server, invoke the ServerUtil with a [duration value](../../technical-details/option-formats.md#timespans-timestamps-and-durations):
+A common use for the ServerUtil is to pause and resume the server, which can be done to avoid running backups during peak hours. To pause at the same times every day or week, the server can also [pause itself on a schedule](../../detailed-descriptions/configuration-and-management/scheduling-and-running-backups-in-order.md#pausing-the-server-at-set-times). To pause the server, invoke the ServerUtil with a [duration value](../../technical-details/option-formats.md#timespans-timestamps-and-durations):
 
 ```
 duplicati-server-util pause 5m
