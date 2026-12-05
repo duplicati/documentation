@@ -52,6 +52,8 @@ Version 19: 2.3.0.0
 
 Version 22: 2.4.1.0
 
+Version 23: 2.4.1.104 (canary, 2026-12-05) and 2.4.2.0 (beta), adds an index on the blocklist hashes
+
 ## Sync database
 
 The sync database was added with sync jobs and was updated in these versions:
