@@ -43,9 +43,9 @@ See duplicati-cli help <topic> for more information.
   Locking: set-locks, read-lock-info
   Debug: debug, logging, create-report, test-filters, system-info, send-mail
   Targets: aliyunoss, azure, b2, box, duplicati, dropbox, ftp, aftp, file,
-  gcs, googledrive, e2, jottacloud, mega, msgroup, movistarcloud, onedrivev2,
-  openstack, rclone, s3, ssh, od4b, mssp, sharepoint, storj, tahoe, cos,
-  webdav, pcloud, smb, cifs, filen, filejump, drimecloud
+  gcs, googledrive, e2, jottacloud, mega, msgroup, onedrivev2, openstack,
+  rclone, s3, ssh, od4b, mssp, sharepoint, storj, tahoe, cos, webdav, pcloud,
+  smb, cifs, filen, filejump, drimecloud
   Modules: aes, gpg, zip, common-options, console-password-input,
   httpreportstatus, hyperv-options, mssql-options, runscript, sendhttp,
   sendxmpp, sendmail, sendtelegram
@@ -101,6 +101,8 @@ From canary 2.4.1.103, these backup options are also available:
 With `--list-verify-uploads`, backups to a local folder or to S3 now look up the single uploaded file instead of listing the whole folder.
 
 The paths of deleted files and folders are now logged at the `Verbose` log level, so a report or log file can list them.
+
+From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, `--auto-recreate-missing-db` recreates a missing local database before a backup. Without it, a backup whose local database is missing, such as after importing a backup configuration on another machine, stops with an error about remote files that are not recorded in the local database. With it, the backup first checks the destination, and if the destination holds a backup with the same `--prefix`, the database is recreated from it as the [repair command](#repair) does, and the backup then runs. A destination without a backup is backed up to as a new backup. With `--dry-run`, the backup only logs that it would recreate the database.
 
 If either of the `--keep-time`, `--keep-versions`, or `--retention-policy` options are set, a successful backup will subsequently invoke the delete and compact operation as needed. This enables a single command to run all required maintenance, but can optionally be invoked as manual steps.
 
@@ -164,6 +166,10 @@ From canary 2.4.1.103, `--restore-files-modified-after` restores only the files 
 
 A restore keeps a list of every file and block to restore in temporary tables, which are in memory by default. For a restore of millions of files these can use several gigabytes of memory. Add `--restore-temp-tables-on-disk` to keep them in a file in the temporary folder instead, which uses less memory but can be slower. From canary 2.4.1.103, a restore of many files also uses much less memory without this option, as the files are read in batches.
 
+From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, `--skip-existing-files` restores only the files that do not exist in the restore target. A file that exists is left as it is, even if it differs from the backup, and its data is not downloaded. Folders are still restored with their metadata. The option takes precedence over `--overwrite`, and when restoring to the original location, no copies with a timestamp in the name are made. Do not use it to finish a restore that was stopped, as the file that was being written when it stopped is kept as well. In the old user interface, it is the choice "Keep existing files and restore only the missing ones".
+
+From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, `--restore-sparse-files` leaves the blocks that only hold zeros as holes when a file is restored, so a sparse file, such as a disk image, only takes the space of its data. On Windows the restored file is marked sparse; other systems leave holes on file systems that support them. Only the part of a file that is written past its current end can have holes, so a file that is updated in place is written in full. The option has no effect with `--restore-legacy` or `--restore-preallocate-size`. A backup still reads the holes of a sparse file as zeros.
+
 ## Find
 
 The find command is responsible for locating files within the backups:
@@ -175,6 +181,14 @@ duplicati-cli find <remote url> <filename> <options>
 If no filename is specified, the command will instead list all the known backup versions (or "snapshots). Multiple filenames can be specified, and they are all treated as [filter expressions](../detailed-descriptions/security-and-secrets/filters-in-duplicati.md). If a full file path is specified, the find command will instead list all versions of that file.
 
 To list files in a specific version, use the `--version=<version>` option. To search across all versions, use the `--all-versions` option.
+
+From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, `--list-missing-from-source` lists only the files that are no longer at their path on this machine, such as files that were deleted or moved since they were backed up. Folders are not listed, and a file that cannot be seen from the machine, such as one on a share that is not connected, is listed as missing. Combine it with `--all-versions` to find such files in every version:
+
+```
+duplicati-cli find <remote url> "*" --list-missing-from-source --all-versions
+```
+
+In the old user interface, the restore page has the check box "Only show the files that are no longer in the source" under the search field.
 
 As with backup and restore, the `--include` and `--exclude` filters can be added to assist in narrowing down the search output.
 
@@ -215,6 +229,8 @@ duplicati-cli purge-broken-files <remote url> <options>
 ```
 
 After successfully purging the broken files, the local database and remote storage will be in sync and you can continue backups.
+
+By default, only remote files that are missing are handled. A volume that is still there but damaged, so that its size or hash does not match, is not. From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, add `--purge-damaged-volumes` to also handle such block volumes. Every block volume is then downloaded and checked against the size and hash recorded for it. A volume that fails the check, and cannot be repaired from a parity file, is treated as missing: the files that use it are purged, and the volume is deleted from the destination the next time the remote files are checked, such as at the next backup. A volume that cannot be downloaded for another reason stops the command, so it is never taken as damaged. The option cannot be used with `--skip-file-hash-checks`, and also works with list-broken-files. Use it with `--dry-run` first to see what would be removed.
 
 The related command "purge" can be used to selectively remove files from the backup.
 

@@ -6,9 +6,9 @@ description: >-
 
 # Scheduling and running backups in order
 
-Each backup in Duplicati can have its own schedule, as described in [Set up a backup in the UI](../../getting-started/set-up-a-backup-in-the-ui.md#id-4.-schedule). From Duplicati 2.4.1.103, backups can also be started after each other, all backups can be started at once with an action for when they are done, and a few options control what happens with scheduled runs that are late, too close together, or skipped on battery power.
+Each backup in Duplicati can have its own schedule, as described in [Set up a backup in the UI](../../getting-started/set-up-a-backup-in-the-ui.md#id-4.-schedule). From Duplicati 2.4.1.103, backups can also be started after each other, all backups can be started at once with an action for when they are done, and a few options control what happens with scheduled runs that are late, too close together, or skipped on battery power. From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, a backup can also wait for its drive or for a connection that is not metered, run when its drive is connected, and transfer less at times of the day, and the server can be paused at set times.
 
-All backups on a server share one queue, and only one task runs at a time. A backup that is started while another task runs waits in the queue until the earlier tasks are done.
+All backups on a server share one queue, and only one task runs at a time. A backup that is started while another task runs waits in the queue until the earlier tasks are done. From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, a restore goes before the backups and other tasks that are waiting, after the restores that were queued before it, so a restore does not wait for a long line of backups. The task that is running is not stopped.
 
 ## Running a backup after another backup
 
@@ -65,7 +65,7 @@ To skip all scheduled runs until further notice, choose "Disable" in the same di
 
 ## Options for scheduled runs
 
-The options below change how the scheduler treats a backup. They are set as advanced options on the backup, or as global options in the "Settings" page to apply to all backups. They only affect scheduled runs; a backup started manually, by another backup, or from the command line always runs.
+The options below change how the scheduler treats a backup. They are set as advanced options on the backup, or as global options in the "Settings" page to apply to all backups. They only affect scheduled runs; a backup started manually, by another backup, or from the command line always runs. The exception is `--run-when-destination-connected`, which starts runs of its own, see [Running a backup when its drive is connected](#running-a-backup-when-its-drive-is-connected).
 
 The scheduler options are handled by the server, so they are no longer listed for the [command line](../../duplicati-programs/command-line-interface-cli.md), where they have no effect.
 
@@ -75,9 +75,60 @@ The scheduler options are handled by the server, so they are no longer listed fo
 | `--min-time-between-scheduled-runs` | Skips a scheduled run if the last completed run of the backup finished less than this time ago, such as `2h`. This prevents a backup that runs longer than its interval from starting again right away. The skipped run is not queued later. |
 | `--disable-on-battery` | Skips scheduled runs while the computer runs on battery power. If the power source is mains or unknown, the backup runs as usual. |
 | `--run-skipped-on-ac-power` | Used together with `--disable-on-battery`. A scheduled run that was skipped on battery power is started once, as soon as the computer is no longer on battery power, provided the backup is still scheduled and enabled. Without this option, a skipped run waits for the next scheduled time. |
+| `--postpone-on-metered-connection` | From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0. Postpones a scheduled run while the internet connection is metered, and runs it once when the connection is no longer metered. The connection is checked when the backup is due and then every minute. A backup to a local folder is not postponed, and if the operating system does not tell whether the connection is metered, the backup runs as normal. See [Metered connections](#metered-connections). |
+| `--postpone-until-destination-connected` | From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0. Postpones a scheduled run when the local folder the backup writes to is not available, such as when its drive is not connected, instead of letting the run fail. The run starts once when the folder becomes available; the folder is checked every 30 seconds. Only for a destination that is a local folder. |
+| `--run-when-destination-connected` | From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0. Runs the backup each time the local folder it writes to becomes available, such as when its drive is connected. See [Running a backup when its drive is connected](#running-a-backup-when-its-drive-is-connected). |
+
+A postponed run uses the settings the backup has when it runs. It is dropped if the backup is disabled, deleted, or loses its schedule while it waits. The postponement is written to the log, and no notification is shown.
+
+### Metered connections
+
+`--postpone-on-metered-connection` asks the operating system whether the connection is metered:
+
+* On Windows, a connection set as metered, a roaming connection, or a connection over its data limit is metered. This needs Windows 10 version 2004 or later; on older versions the backup runs as normal.
+* On Linux, the connection is metered when NetworkManager reports it as metered, including when it guesses so. Without NetworkManager, the state is not known and the backup runs.
+* On macOS, a cellular connection, a Personal Hotspot, or a Wi-Fi network in Low Data Mode is metered.
+
+## Running a backup when its drive is connected
+
+A backup to a removable drive can be set to run when the drive is connected, by setting `--run-when-destination-connected` on the backup. The destination folder is checked every 30 seconds, and the backup runs once each time the folder goes from not available to available. It then does not run again until the drive has been removed and connected again. A folder that is available when the server starts does not start a backup. The drive must not be removed while the backup runs.
+
+The backup does not need a schedule for this. A disabled backup is not started, and `--disable-on-battery` still applies, but the other options for scheduled runs do not. When `--postpone-until-destination-connected` is also set, connecting the drive runs the backup once.
+
+The folder is found as the backup finds it, so `--alternate-target-paths` and `--alternate-destination-marker` can be used to find the right drive when its drive letter changes. See [removable drives](../../backup-destinations/standard-based-destinations/file-destination.md#removable-drives-mostly-windows).
 
 ## Limiting how long a backup runs
 
 A large backup, such as the first backup of a big source, can keep the other backups in the queue from running for a long time. Set `--max-backup-runtime` to stop the backup after it has run for a given time, such as `4h`. The backup then stops after the current file, as if it was stopped by the user, and is saved as a partial backup. The next run continues with the files that were not reached.
 
 The volumes that are being made or uploaded when the time runs out are finished first, so the backup can run somewhat longer than the limit. A value without a unit is in seconds, and the default is no limit.
+
+## Lowering the transfer limits at times of the day
+
+From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, `--throttle-upload-schedule` and `--throttle-download-schedule` lower the upload and download limits at times of the day, such as during working hours. They are set as advanced options on a backup, as global options on the "Settings" page, or on the command line.
+
+Write one or more windows separated by `;`, each as `[days] HH:mm-HH:mm=size`:
+
+```
+--throttle-upload-schedule="Mon-Fri 08:00-18:00=1MB; 22:00-06:00=10MB"
+--throttle-download-schedule="Mon-Fri 08:00-18:00=5MB"
+```
+
+* The days are `Mon`, `Tue`, `Wed`, `Thu`, `Fri`, `Sat` and `Sun`, as a list (`Mon,Wed`) or a range (`Mon-Fri`). They are the days a window starts on. Without days, a window applies every day.
+* A window that ends before it starts runs past midnight, such as `22:00-06:00`.
+* The times are the local time of the machine.
+* The size is the limit per second, written as for [`--throttle-upload`](../../technical-details/option-formats.md#size-values). A size without a unit is in KB.
+
+A window only lowers the limit: the lowest of `--throttle-upload` (or `--throttle-download`) and the windows that hold the current time applies. The limits are checked again every 15 seconds while a backup or restore runs, so the limit changes when a window starts or ends, and the log tells when it does. A schedule that cannot be read stops the operation before it starts, with an error that names the option.
+
+## Pausing the server at set times
+
+From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, the server can be paused at set times with the server option `--pause-schedule`, written as the windows above but without sizes:
+
+```
+--pause-schedule="Mon-Fri 08:00-18:00;Sat,Sun 10:00-12:00"
+```
+
+When a window starts, the server pauses until the window ends, as a pause from the menu: no new task starts, and a task that is running is paused, but the uploads and downloads it has started are not. Resuming the server inside a window keeps it running until the next window starts, and a pause that lasts longer than the window is kept. The windows use the [time zone of the server](../../duplicati-programs/server.md#timezone), and are checked every 30 seconds.
+
+The schedule is stored in the server settings, so it is kept when the server is started again without the option. Start the server with an empty value, `--pause-schedule=`, to remove it. There is no field for it in the user interface yet.

@@ -34,7 +34,7 @@ Make sure Duplicati is stopped before moving in the folder into the same locatio
 
 If you don't have the backup configurations, see the section on [import/export configuration](import-and-export-backup-configurations.md) for a guide on how to create the backup jobs from the configuration files.
 
-With the backup configurations, it is possible to re-create the backup configurations. The flow allows you to modify the setup before saving the configuration, in case some details have changed. Once the backup is re-created, it is required that you run the repair operation to make Duplicati recreate the [local database](../database-and-storage/the-local-database.md) for the backup.
+With the backup configurations, it is possible to re-create the backup configurations. The flow allows you to modify the setup before saving the configuration, in case some details have changed. Once the backup is re-created, it is required that you run the repair operation to make Duplicati recreate the [local database](../database-and-storage/the-local-database.md) for the backup. From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, you can instead set the advanced option `--auto-recreate-missing-db` on the backup, and the next backup recreates the database before it runs.
 
 Once the local database has been recreated, it is then possible to run the backup as before with no modifications required.
 

@@ -40,7 +40,7 @@ Destinations in this category are general purpose enough, or commonly used, so t
 * [S3-compatible](standard-based-destinations/s3-compatible-destination.md)
 * [FTP](standard-based-destinations/ftp-destination.md)
 * [SFTP](standard-based-destinations/sftp-ssh-destination.md) (SSH)
-* [WebDAV](standard-based-destinations/webdav-destination.md)
+* [WebDAV](standard-based-destinations/webdav-destination.md) (also used for [Nextcloud and ownCloud](standard-based-destinations/webdav-destination.md#nextcloud-and-owncloud))
 * [OpenStack](standard-based-destinations/openstack-destination.md)
 * [Rclone](standard-based-destinations/rclone-destination.md) (binary required)
 * [SMB](standard-based-destinations/cifs-aka-smb-destination.md) (aka CIFS, Windows network shares)
@@ -68,7 +68,6 @@ Storage destinations in this category are specific to one particular provider an
 * [Drime Cloud](provider-specific-destinations/drime-cloud.md)
 * [Neon Object Storage](provider-specific-destinations/neon-object-storage-destination.md)
 * [Internxt Drive](provider-specific-destinations/internxt-drive-destination.md)
-* [Movistar Cloud](provider-specific-destinations/movistar-cloud-destination.md)
 
 ## File synchronization providers
 
@@ -91,6 +90,6 @@ Storage destinations in this category are utilizing a decentralized storage stra
 Some destinations are marked as deprecated or untested:
 
 * **Deprecated** destinations still work, but should be migrated away from: [Mega.nz](provider-specific-destinations/mega.nz-destination.md), [OneDrive for Business](file-synchronization-providers/onedrive-for-business-destination.md) (`od4b://`), the legacy [SharePoint](provider-specific-destinations/sharepoint-destination.md) (`mssp://`), [FileJump](provider-specific-destinations/filejump.md), and the `cifs://` name for the [SMB destination](standard-based-destinations/cifs-aka-smb-destination.md).
-* **Untested** destinations are implemented, but the Duplicati team does not have an account to test them with: [Aliyun OSS](provider-specific-destinations/aliyun-oss-destination.md), [Tencent COS](provider-specific-destinations/tencent-cos-destination.md), and [Movistar Cloud](provider-specific-destinations/movistar-cloud-destination.md).
+* **Untested** destinations are implemented, but the Duplicati team does not have an account to test them with: [Aliyun OSS](provider-specific-destinations/aliyun-oss-destination.md) and [Tencent COS](provider-specific-destinations/tencent-cos-destination.md).
 
 These destinations are not shown in the destination list in the user interface. To select one, type its exact protocol name (such as `mega` or `cos`) in the search field, or turn on "Show all" next to the search field.
