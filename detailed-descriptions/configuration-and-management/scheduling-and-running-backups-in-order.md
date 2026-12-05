@@ -102,3 +102,33 @@ The folder is found as the backup finds it, so `--alternate-target-paths` and `-
 A large backup, such as the first backup of a big source, can keep the other backups in the queue from running for a long time. Set `--max-backup-runtime` to stop the backup after it has run for a given time, such as `4h`. The backup then stops after the current file, as if it was stopped by the user, and is saved as a partial backup. The next run continues with the files that were not reached.
 
 The volumes that are being made or uploaded when the time runs out are finished first, so the backup can run somewhat longer than the limit. A value without a unit is in seconds, and the default is no limit.
+
+## Lowering the transfer limits at times of the day
+
+From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, `--throttle-upload-schedule` and `--throttle-download-schedule` lower the upload and download limits at times of the day, such as during working hours. They are set as advanced options on a backup, as global options on the "Settings" page, or on the command line.
+
+Write one or more windows separated by `;`, each as `[days] HH:mm-HH:mm=size`:
+
+```
+--throttle-upload-schedule="Mon-Fri 08:00-18:00=1MB; 22:00-06:00=10MB"
+--throttle-download-schedule="Mon-Fri 08:00-18:00=5MB"
+```
+
+* The days are `Mon`, `Tue`, `Wed`, `Thu`, `Fri`, `Sat` and `Sun`, as a list (`Mon,Wed`) or a range (`Mon-Fri`). They are the days a window starts on. Without days, a window applies every day.
+* A window that ends before it starts runs past midnight, such as `22:00-06:00`.
+* The times are the local time of the machine.
+* The size is the limit per second, written as for [`--throttle-upload`](../../technical-details/option-formats.md#size-values). A size without a unit is in KB.
+
+A window only lowers the limit: the lowest of `--throttle-upload` (or `--throttle-download`) and the windows that hold the current time applies. The limits are checked again every 15 seconds while a backup or restore runs, so the limit changes when a window starts or ends, and the log tells when it does. A schedule that cannot be read stops the operation before it starts, with an error that names the option.
+
+## Pausing the server at set times
+
+From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, the server can be paused at set times with the server option `--pause-schedule`, written as the windows above but without sizes:
+
+```
+--pause-schedule="Mon-Fri 08:00-18:00;Sat,Sun 10:00-12:00"
+```
+
+When a window starts, the server pauses until the window ends, as a pause from the menu: no new task starts, and a task that is running is paused, but the uploads and downloads it has started are not. Resuming the server inside a window keeps it running until the next window starts, and a pause that lasts longer than the window is kept. The windows use the [time zone of the server](../../duplicati-programs/server.md#timezone), and are checked every 30 seconds.
+
+The schedule is stored in the server settings, so it is kept when the server is started again without the option. Start the server with an empty value, `--pause-schedule=`, to remove it. There is no field for it in the user interface yet.
