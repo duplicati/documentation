@@ -60,7 +60,7 @@ Since Duplicati stable version 2.2, Duplicati recognizes data in cold storage an
 
 However, if you have retention enabled, you must set `--no-auto-compact` as Duplicati will otherwise attempt to download the files from cold storage, in order to compact them.
 
-Similarly, a restore needs the files it reads to be moved out of cold storage first. From canary 2.4.1.104, the [`unfreeze` command](../../duplicati-programs/command-line-interface-cli.md#restoring-from-archive-storage) asks Azure to bring back the files that a restore of the given files reads. The blobs are moved to the access tier set by `--azure-rehydrate-tier` (`Hot`, `Cool` or `Cold`; `Hot` by default) with the priority set by `--azure-rehydrate-priority` (`Standard` or `High`; `Standard` by default). With an earlier version, move the files out of cold storage manually before the restore.
+Similarly, a restore needs the files it reads to be moved out of cold storage first. From canary 2.4.1.104 (2026-11-28) and beta 2.4.2.0, the [`unfreeze` command](../../duplicati-programs/command-line-interface-cli.md#restoring-from-archive-storage) asks Azure to bring back the files that a restore of the given files reads. The blobs are moved to the access tier set by `--azure-rehydrate-tier` (`Hot`, `Cool` or `Cold`; `Hot` by default) with the priority set by `--azure-rehydrate-priority` (`Standard` or `High`; `Standard` by default). With an earlier version, move the files out of cold storage manually before the restore.
 
 The access tiers that Duplicati treats as cold storage are set with `--azure-archive-classes`. The default is `Cold,Archive`.
 
