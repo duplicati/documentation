@@ -6,9 +6,9 @@ description: >-
 
 # Scheduling and running backups in order
 
-Each backup in Duplicati can have its own schedule, as described in [Set up a backup in the UI](../../getting-started/set-up-a-backup-in-the-ui.md#id-4.-schedule). From Duplicati 2.4.1.103, backups can also be started after each other, all backups can be started at once with an action for when they are done, and a few options control what happens with scheduled runs that are late, too close together, or skipped on battery power.
+Each backup in Duplicati can have its own schedule, as described in [Set up a backup in the UI](../../getting-started/set-up-a-backup-in-the-ui.md#id-4.-schedule). From Duplicati 2.4.1.103, backups can also be started after each other, all backups can be started at once with an action for when they are done, and a few options control what happens with scheduled runs that are late, too close together, or skipped on battery power. From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, a backup can also wait for its drive or for a connection that is not metered, run when its drive is connected, and transfer less at times of the day, and the server can be paused at set times.
 
-All backups on a server share one queue, and only one task runs at a time. A backup that is started while another task runs waits in the queue until the earlier tasks are done.
+All backups on a server share one queue, and only one task runs at a time. A backup that is started while another task runs waits in the queue until the earlier tasks are done. From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, a restore goes before the backups and other tasks that are waiting, after the restores that were queued before it, so a restore does not wait for a long line of backups. The task that is running is not stopped.
 
 ## Running a backup after another backup
 
@@ -65,7 +65,7 @@ To skip all scheduled runs until further notice, choose "Disable" in the same di
 
 ## Options for scheduled runs
 
-The options below change how the scheduler treats a backup. They are set as advanced options on the backup, or as global options in the "Settings" page to apply to all backups. They only affect scheduled runs; a backup started manually, by another backup, or from the command line always runs.
+The options below change how the scheduler treats a backup. They are set as advanced options on the backup, or as global options in the "Settings" page to apply to all backups. They only affect scheduled runs; a backup started manually, by another backup, or from the command line always runs. The exception is `--run-when-destination-connected`, which starts runs of its own, see [Running a backup when its drive is connected](#running-a-backup-when-its-drive-is-connected).
 
 The scheduler options are handled by the server, so they are no longer listed for the [command line](../../duplicati-programs/command-line-interface-cli.md), where they have no effect.
 
@@ -75,6 +75,27 @@ The scheduler options are handled by the server, so they are no longer listed fo
 | `--min-time-between-scheduled-runs` | Skips a scheduled run if the last completed run of the backup finished less than this time ago, such as `2h`. This prevents a backup that runs longer than its interval from starting again right away. The skipped run is not queued later. |
 | `--disable-on-battery` | Skips scheduled runs while the computer runs on battery power. If the power source is mains or unknown, the backup runs as usual. |
 | `--run-skipped-on-ac-power` | Used together with `--disable-on-battery`. A scheduled run that was skipped on battery power is started once, as soon as the computer is no longer on battery power, provided the backup is still scheduled and enabled. Without this option, a skipped run waits for the next scheduled time. |
+| `--postpone-on-metered-connection` | From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0. Postpones a scheduled run while the internet connection is metered, and runs it once when the connection is no longer metered. The connection is checked when the backup is due and then every minute. A backup to a local folder is not postponed, and if the operating system does not tell whether the connection is metered, the backup runs as normal. See [Metered connections](#metered-connections). |
+| `--postpone-until-destination-connected` | From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0. Postpones a scheduled run when the local folder the backup writes to is not available, such as when its drive is not connected, instead of letting the run fail. The run starts once when the folder becomes available; the folder is checked every 30 seconds. Only for a destination that is a local folder. |
+| `--run-when-destination-connected` | From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0. Runs the backup each time the local folder it writes to becomes available, such as when its drive is connected. See [Running a backup when its drive is connected](#running-a-backup-when-its-drive-is-connected). |
+
+A postponed run uses the settings the backup has when it runs. It is dropped if the backup is disabled, deleted, or loses its schedule while it waits. The postponement is written to the log, and no notification is shown.
+
+### Metered connections
+
+`--postpone-on-metered-connection` asks the operating system whether the connection is metered:
+
+* On Windows, a connection set as metered, a roaming connection, or a connection over its data limit is metered. This needs Windows 10 version 2004 or later; on older versions the backup runs as normal.
+* On Linux, the connection is metered when NetworkManager reports it as metered, including when it guesses so. Without NetworkManager, the state is not known and the backup runs.
+* On macOS, a cellular connection, a Personal Hotspot, or a Wi-Fi network in Low Data Mode is metered.
+
+## Running a backup when its drive is connected
+
+A backup to a removable drive can be set to run when the drive is connected, by setting `--run-when-destination-connected` on the backup. The destination folder is checked every 30 seconds, and the backup runs once each time the folder goes from not available to available. It then does not run again until the drive has been removed and connected again. A folder that is available when the server starts does not start a backup. The drive must not be removed while the backup runs.
+
+The backup does not need a schedule for this. A disabled backup is not started, and `--disable-on-battery` still applies, but the other options for scheduled runs do not. When `--postpone-until-destination-connected` is also set, connecting the drive runs the backup once.
+
+The folder is found as the backup finds it, so `--alternate-target-paths` and `--alternate-destination-marker` can be used to find the right drive when its drive letter changes. See [removable drives](../../backup-destinations/standard-based-destinations/file-destination.md#removable-drives-mostly-windows).
 
 ## Limiting how long a backup runs
 
