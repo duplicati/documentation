@@ -135,6 +135,24 @@ duplicati-server-util status
 
 Add `--json` to any command to get the output as JSON instead of text.
 
+## Exporting a log
+
+From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, the `export-log` command writes all the entries of a log to a JSON file, such as to attach a log to a bug report:
+
+```
+duplicati-server-util export-log job "My backup"
+duplicati-server-util export-log remote 1 --output remote.json --overwrite
+duplicati-server-util export-log stored
+```
+
+The first argument picks the log:
+
+* `job`: the results of the runs of a backup.
+* `remote`: the requests a backup made to its destination.
+* `stored`: the errors and warnings stored by the server. This log takes no backup.
+
+For `job` and `remote`, give the ID or the exact name of the backup, in any case. The file is written to `--output`, or by default to a file named after the log and the time, such as `duplicati-job-log-backup-1-20261206T101500.json`, in the current folder. An existing file is only replaced with `--overwrite`. The entries are written as the server returns them, newest first. The live log cannot be exported.
+
 ## Giving AI agents access with MCP
 
 When the [MCP endpoint](../../detailed-descriptions/automation-and-integration/using-duplicati-with-ai-agents-mcp.md) is enabled on the server, the ServerUtil can issue, list and revoke the access tokens that AI agents use to connect:
