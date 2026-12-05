@@ -40,7 +40,7 @@ Destinations in this category are general purpose enough, or commonly used, so t
 * [S3-compatible](standard-based-destinations/s3-compatible-destination.md)
 * [FTP](standard-based-destinations/ftp-destination.md)
 * [SFTP](standard-based-destinations/sftp-ssh-destination.md) (SSH)
-* [WebDAV](standard-based-destinations/webdav-destination.md)
+* [WebDAV](standard-based-destinations/webdav-destination.md) (also used for [Nextcloud and ownCloud](standard-based-destinations/webdav-destination.md#nextcloud-and-owncloud))
 * [OpenStack](standard-based-destinations/openstack-destination.md)
 * [Rclone](standard-based-destinations/rclone-destination.md) (binary required)
 * [SMB](standard-based-destinations/cifs-aka-smb-destination.md) (aka CIFS, Windows network shares)

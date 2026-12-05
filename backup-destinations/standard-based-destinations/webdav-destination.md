@@ -24,6 +24,24 @@ webdav://<hostname>/<path>
 
 You can supply a port through the hostname, such as `webdav://hostname:8080/path`.
 
+## Nextcloud and ownCloud
+
+From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, Nextcloud and ownCloud can be picked as a destination in the user interface. They are not a separate destination: the fields are turned into a WebDAV URL that stores the files under the WebDAV folder of the user,
+
+```
+webdav://<server>[:<port>][/<installation path>]/remote.php/dav/files/<username>/<folder>
+  ?auth-username=<username>
+  &auth-password=<password>
+```
+
+To set it up, enter the server, the username and password, and the folder to store the backup in. Use SSL unless the server is only reached on a trusted network. If the account uses two-factor authentication, create an app password in the security settings of Nextcloud or ownCloud and use it as the password. The new user interface has a few more fields:
+
+* The WebDAV URL shown in the settings of the Files app can be pasted into the server field, and the server, port, installation path, user ID and folder are filled in from it.
+* The installation path is the part of the address before `remote.php`, when Nextcloud or ownCloud is installed in a subfolder of the server.
+* The WebDAV user ID is the user in the WebDAV URL. It is only needed when it differs from the login name.
+
+When a backup is edited, a WebDAV URL with `/remote.php/dav/files/` in it is shown as a Nextcloud or ownCloud destination again. The old user interface only does this when the user in the path is the same as the username. On the command line, use the URL above with the WebDAV destination.
+
 ## Authentication method
 
 There are three different authentication methods supported with WebDAV:
