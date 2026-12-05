@@ -164,6 +164,20 @@ From canary 2.4.1.103, `--restore-files-modified-after` restores only the files 
 
 A restore keeps a list of every file and block to restore in temporary tables, which are in memory by default. For a restore of millions of files these can use several gigabytes of memory. Add `--restore-temp-tables-on-disk` to keep them in a file in the temporary folder instead, which uses less memory but can be slower. From canary 2.4.1.103, a restore of many files also uses much less memory without this option, as the files are read in batches.
 
+### Restoring from archive storage
+
+When the remote volumes are in archive storage, such as Amazon S3 Glacier Flexible Retrieval, S3 Glacier Deep Archive or the Azure archive tier, they must be brought back before a restore can read them. From canary 2.4.1.104 (2026-11-28) and beta 2.4.2.0, the `unfreeze` command asks the destination to do that for the volumes that a restore of the given files reads:
+
+```
+duplicati-cli unfreeze <remote url> <filename> <options>
+```
+
+The files are selected as for the restore command, with filenames, `--version`, `--time` and filters. Bringing the volumes back can take hours, so the command returns once it has asked. Run it again to see the progress; until all volumes can be read, it ends with a warning. Then run the restore. With `--dry-run`, the command shows the state of the volumes without asking for anything. The command needs the local database; if it is not found automatically, set `--dbpath`.
+
+The `unfreeze` command works with the [S3](../backup-destinations/provider-specific-destinations/amazon-s3-destination.md#using-glacier-storage-class) destination using the AWS client and the [Azure Blob Storage](../backup-destinations/provider-specific-destinations/azure-blob-storage-destination.md#cold-storage) destination. For other destinations, the `list-restore-volumes` command lists the remote volumes that a restore reads, so they can be brought back with the tools of the storage provider.
+
+From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, the restore command can do this by itself with `--unfreeze`. It first asks for the volumes it reads to be brought back, as the `unfreeze` command does, and then checks their state every `--unfreeze-check-interval` (15 minutes by default) until all of them can be read, however long that takes, before it restores anything. A volume that is found in archive storage again is asked for again. Stopping the restore while it waits ends it with a warning and restores nothing; the volumes keep being brought back, so the restore can be run again later. With `--dry-run`, the restore shows the state of the volumes, asks for nothing and does not wait. Like the `unfreeze` command, `--unfreeze` needs the local database.
+
 ## Find
 
 The find command is responsible for locating files within the backups:
