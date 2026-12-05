@@ -43,9 +43,9 @@ See duplicati-cli help <topic> for more information.
   Locking: set-locks, read-lock-info
   Debug: debug, logging, create-report, test-filters, system-info, send-mail
   Targets: aliyunoss, azure, b2, box, duplicati, dropbox, ftp, aftp, file,
-  gcs, googledrive, e2, jottacloud, mega, msgroup, movistarcloud, onedrivev2,
-  openstack, rclone, s3, ssh, od4b, mssp, sharepoint, storj, tahoe, cos,
-  webdav, pcloud, smb, cifs, filen, filejump, drimecloud
+  gcs, googledrive, e2, jottacloud, mega, msgroup, onedrivev2, openstack,
+  rclone, s3, ssh, od4b, mssp, sharepoint, storj, tahoe, cos, webdav, pcloud,
+  smb, cifs, filen, filejump, drimecloud
   Modules: aes, gpg, zip, common-options, console-password-input,
   httpreportstatus, hyperv-options, mssql-options, runscript, sendhttp,
   sendxmpp, sendmail, sendtelegram
