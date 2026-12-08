@@ -82,9 +82,11 @@ Starting with version 2.3.1.0, the server refuses to use a data folder that othe
 
 {% code overflow="wrap" %}
 ```
-C:\Program Files\Duplicati 2\Duplicati.GUI.TrayIcon.exe --no-hosted-server --hosturl=http://localhost:8200 --webservice-password=<password>
+C:\Program Files\Duplicati 2\Duplicati.GUI.TrayIcon.exe --no-hosted-server --hosturl=http://localhost:8200
 ```
 {% endcode %}
+
+From Duplicati 2.3, the TrayIcon asks for the password of the service when it starts, and stores it in the credential storage of the operating system if one is available. Avoid adding `--webservice-password=<password>` to the shortcut, as the password is then stored in the shortcut and visible in the commandline of the process.
 
 ## Using the Agent
 

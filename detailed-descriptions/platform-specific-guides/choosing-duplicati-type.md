@@ -58,11 +58,14 @@ It the server is used primarily to elevate privileges, it is possible to have th
 
 ```
 duplicati --no-hosted-server 
-  --hosturl=http://localhost:8200 
-  --webservice-password=<password>
+  --hosturl=http://localhost:8200
 ```
 
-The `--no-hosted-server` argument disables launching another (competing) server, and the two other arguments will give information on how to reach the running server.
+The `--no-hosted-server` argument disables launching another (competing) server, and the `--hosturl` argument tells the TrayIcon how to reach the running server. From Duplicati 2.3, the TrayIcon asks for the server password when it starts, and stores it in the credential storage of the operating system if one is available.
+
+{% hint style="warning" %}
+The TrayIcon also accepts the option `--webservice-password=<password>`, but avoid it: commandline arguments can be read by other users on the machine through system tools, and anyone with the password has full control of the Server, which often runs with elevated privileges.
+{% endhint %}
 
 ### Triggering Server jobs externally
 

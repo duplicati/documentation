@@ -75,7 +75,33 @@ If you need to pass options to the server, edit the settings file at `/etc/defau
 DAEMON_OPTS=""
 ```
 
-You can use `DAEMON_OPTS` to pass arguments to `duplicati-server`, such as `--webservice-password=<passsword>`.
+You can use `DAEMON_OPTS` to pass arguments to `duplicati-server`, such as `--webservice-port=<port>` or `--server-datafolder=<path>`.
+
+{% hint style="danger" %}
+Do not put `--webservice-password` or other secrets in `DAEMON_OPTS`. The options become part of the commandline of the service process, and on Linux any local user can read the commandline of any process (with `ps` or from `/proc/<pid>/cmdline`). The settings file is also readable by all users by default. Since the service runs as `root` and backups can run scripts, anyone who knows the password can run commands as `root`.
+
+Earlier versions of this page suggested setting the password this way. If you did so, follow the [steps below](using-duplicati-with-linux.md#if-the-password-was-set-in-daemon_opts).
+{% endhint %}
+
+#### Setting the password for the service
+
+The password is stored (hashed) in the [server database](../database-and-storage/the-server-database.md), so it only needs to be set once and never needs to be given to the service. After the service is started (see below), set the password with [ServerUtil](../../duplicati-programs/command-line-interface-cli-1/serverutil.md), which asks for the new password without showing it:
+
+```sh
+sudo duplicati-server-util change-password
+```
+
+Do not give the password as an argument to the command, as that would briefly expose it in the same way. If ServerUtil cannot find the database of the service, add `--server-datafolder=/root/.config/Duplicati` (or the folder you configured). You can also use the [signin link from the logs](../configuration-and-management/duplicati-access-password.md#temporary-signin-token) and pick a password in the user interface. See the [access password](../configuration-and-management/duplicati-access-password.md) page for details.
+
+#### If the password was set in DAEMON\_OPTS
+
+If the settings file contains `--webservice-password`, treat that password as known to every user with an account on the machine:
+
+1. Remove the `--webservice-password` option from `DAEMON_OPTS` in the settings file.
+2. Restrict the settings file, so only `root` can read it: `sudo chmod 600 /etc/default/duplicati` (or `/etc/sysconfig/duplicati`).
+3. Restart the service with `sudo systemctl restart duplicati.service`.
+4. Set a new password with `sudo duplicati-server-util change-password`. Do not reuse the old password. From canary 2.4.1.101 and stable 2.4.1.1, this also invalidates all existing logins and issued tokens; on older versions, also start the server once with `--webservice-reset-jwt-config=true`.
+5. If other users have access to the machine, review the backup configurations and the logs for changes you did not make, such as unknown backups or `--run-script-before` options.
 
 To enable the service to auto-start, reload configurations, start the service and report the status, run the following commands:
 
