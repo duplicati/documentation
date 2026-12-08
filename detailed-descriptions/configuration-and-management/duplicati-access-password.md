@@ -103,7 +103,11 @@ If the other options are not available, it is possible to restart the [Server](.
 
 This will write a hashed ([PBKDF](https://en.wikipedia.org/wiki/PBKDF2)) version of the new password to the database and use this going forward. This process requires restarting the server, but is persisted in the database, so it is only required to start the server once with the `--webservice-password` option and future starts can be done without the password.
 
-Since commandline arguments and environment variables can be viewed through various system tools, it is recommended that the option is not set on every launch. A preferred way to set this would be to stop all running instances, start once with the new password from a commandline terminal, shut down, and then start again normally.
+{% hint style="danger" %}
+Commandline arguments can be viewed by other users through various system tools. On Linux, any local user can read the commandline of any process, including processes running as `root`. Do not set this option on every launch, and never put it in a service configuration, such as `DAEMON_OPTS` for the [Linux service](../platform-specific-guides/using-duplicati-with-linux.md#using-server-as-a-service). While the server is running with the option, the password is exposed, and anyone with the password can control the server, including running scripts with the privileges of the server.
+{% endhint %}
+
+If you need to use this option, stop all running instances, start once with a temporary password from a commandline terminal, shut down, and then start again normally. Then log in and change the temporary password to the real one. On a machine with other users, prefer the [ServerUtil approach](duplicati-access-password.md#change-password-with-serverutil), which asks for the password instead of taking it from the commandline.
 
 The option can also be supplied to the [TrayIcon](../../duplicati-programs/trayicon.md) and [Agent](../../duplicati-programs/agent.md) processes, which will pass it on to their internal instance of the Server.
 
