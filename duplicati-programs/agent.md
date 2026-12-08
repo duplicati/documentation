@@ -77,6 +77,10 @@ The second option, `--webservice-api-only=false` will enable the access to the s
 
 The last option sets the UI password, which would otherwise be a randomly generated password.
 
+{% hint style="warning" %}
+Commandline arguments can be read by other users on the machine, so only pass `--webservice-password` on the commandline for a short test on a machine you control. For a permanent setup, and always when the Agent runs as a service, place the option in the `args` section for `agent` in a [preload.json](../detailed-descriptions/configuration-and-management/preload-settings.md) file that only `root`/Administrator can read, so the password does not show up in the process commandline.
+{% endhint %}
+
 You may also want to re-enable the signin tokens with `--webservice-disable-signin-tokens=false`.
 
 ## Options for the run command
@@ -142,6 +146,10 @@ sudo systemctl status duplicati-agent.service
 ```
 
 As is common for other services, additional start parameters can be added to the `DAEMON_OPTS` variable in `/etc/default/duplicati-agent` (`.deb` packages) or `/etc/sysconfig/duplicati-agent` (`.rpm` packages).
+
+{% hint style="danger" %}
+Do not put `--webservice-password` or other secrets in `DAEMON_OPTS`. The options become part of the commandline of the service process, which any local user can read, and the settings file is readable by all users by default. Since the Agent runs as `root`, anyone who knows the password of an opened hosted server can run commands as `root`.
+{% endhint %}
 
 Note that when running the service, the Agent does not have access to the desktop environment (if one even exists) and it cannot open the registration url in the browser. Instead, it will emit a url in the system logs that you need to open to register the machine. Alternatively, use the [method outlined above to register the machine](agent.md#registering-the-machine), but beware that you need to run in the same context as the service, or the `agent.json` file will be placed in another folder.
 

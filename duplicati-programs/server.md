@@ -22,6 +22,10 @@ As described in the [access password](../detailed-descriptions/configuration-and
 --webservice-password=<new password>
 ```
 
+{% hint style="warning" %}
+Commandline arguments can be read by other users on the machine, so the password is exposed while the server runs with this option. Use it for a single launch only, and never in a service configuration such as `DAEMON_OPTS`. Prefer `duplicati-server-util change-password`, which asks for the password, as described in the [access password](../detailed-descriptions/configuration-and-management/duplicati-access-password.md#change-password-with-serverutil) section.
+{% endhint %}
+
 This new password is stored in the [server database](../detailed-descriptions/database-and-storage/the-server-database.md) and does not need to be supplied on future launches. From canary 2.4.1.101 and stable 2.4.1.1, changing the password also resets the authentication: the signing keys are replaced, so existing logins are dropped and all issued [tokens](../technical-details/server-authentication-model.md), including [MCP access tokens](../detailed-descriptions/automation-and-integration/using-duplicati-with-ai-agents-mcp.md), stop working. Starting the server with the same password again does not reset anything. In earlier versions, changing the password did not invalidate issued tokens. To clear any issued tokens without changing the password, which should be done if there is a suspicion that the signing keys are leaked, start with the following option:
 
 ```
