@@ -44,25 +44,25 @@ What is asked for depends on the ticketing system:
 
 {% tabs %}
 {% tab title="ConnectWise PSA" %}
-| Field       | What to enter                                                                           |
-| ----------- | --------------------------------------------------------------------------------------- |
-| Address     | The address you open ConnectWise at, such as `https://na.myconnectwise.net`             |
-| Company ID  | The company name you sign in to ConnectWise with                                        |
-| Public key  | The public key of an API member in ConnectWise                                          |
-| Private key | The private key of the same API member                                                  |
-| Client ID   | The client id issued to you by the ConnectWise developer network                        |
+| Field       | What to enter                                                               |
+| ----------- | --------------------------------------------------------------------------- |
+| Address     | The address you open ConnectWise at, such as `https://na.myconnectwise.net` |
+| Company ID  | The company name you sign in to ConnectWise with                            |
+| Public key  | The public key of an API member in ConnectWise                              |
+| Private key | The private key of the same API member                                      |
 
 The API member needs to be allowed to read companies and service boards, and to create and update service tickets and their notes.
 {% endtab %}
 
 {% tab title="Autotask PSA" %}
-| Field               | What to enter                                           |
-| ------------------- | ------------------------------------------------------- |
-| API user name       | The user name of an API user in Autotask                |
-| Secret              | The secret of the same API user                         |
-| Tracking identifier | The tracking identifier of the integration in Autotask  |
+| Field         | What to enter                            |
+| ------------- | ---------------------------------------- |
+| API user name | The user name of an API user in Autotask |
+| Secret        | The secret of the same API user          |
 
 No address is asked for, as the console finds the Autotask zone of the API user itself.
+
+When you create the API user in Autotask, choose **Integration Vendor** under **API Tracking Identifier** and pick Duplicati from the list. No tracking identifier is entered in the console.
 
 The API user needs to be allowed to read companies, and to create and update tickets and their notes. In Autotask, the place a ticket is created in is a **queue**, and the console calls it that.
 {% endtab %}
@@ -75,7 +75,7 @@ The API user needs to be allowed to read companies, and to create and update tic
 | Client secret | The secret of the same application                                                 |
 | Tenant        | Optional. Only for a hosted HaloPSA that asks for it                               |
 
-The application needs to be allowed to read clients, and to create and update tickets and their actions. In HaloPSA, the place a ticket is created in is a **team**, and the console calls it that.
+The application needs the permissions `read:tickets`, `edit:tickets` and `read:customers`, and the agent it signs in as must be allowed the same. The console asks for these three and nothing more, so `all` and `admin` are not needed. In HaloPSA, the place a ticket is created in is a **team**, and the console calls it that.
 {% endtab %}
 {% endtabs %}
 
@@ -212,9 +212,13 @@ Where a note is written depends on the ticketing system:
 
 When a problem returns after its case was resolved, the case opens again as a new [incident](alert-cases.md#incidents). If the ticket of the earlier incident was closed within the **Reopen within** hours of the connection, that ticket is reopened and noted. Otherwise a new ticket is created, and its description tells which incident it is.
 
+If someone has opened that ticket again in the ticketing system in the meantime, the returning problem is added to it as a note, and the ticket follows the case again.
+
 ### When the ticketing system cannot be reached
 
 A ticket that cannot be created or updated is tried again, for up to two days, like any other notification. Before a ticket is created, the console asks the ticketing system whether the ticket already exists, so a retry never creates a second ticket for the same incident.
+
+While a ticket waits to be tried again, the case can move on: the backup is well again, or a resolved problem has returned. What waited is then no longer written to the ticket, as that would open a ticket for a problem that is gone, or close the ticket of a problem that is back. It is listed as **Gave up** in the delivery log with the reason, and does not count as a failed delivery.
 
 When the deliveries of a channel keep failing, the console stops sending to it and emails the owners, as described under [delivery status](using-the-duplicati-console.md#delivery-status-and-delivery-log). Test the connection, and then edit and save the channel to resume.
 
