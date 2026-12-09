@@ -11,9 +11,9 @@ Microsoft 365 backup and restore was added in Stable 2.3
 {% endhint %}
 
 {% hint style="warning" %}
-The Microsoft 365 backup feature has a limit that covers up to **5 mailboxes or sites**. The license counter excludes unlicensed shared mailboxes. The Office 365 backup feature is source-available, but **not open-source** like the rest of Duplicati. There are no limitations on restore.
+Without a license, the Microsoft 365 backup feature is limited to **5 users, 5 groups and 5 sites**, which is intended for testing. The license counter excludes unlicensed shared mailboxes. The Office 365 backup feature is source-available, but **not open-source** like the rest of Duplicati. There are no limitations on restore.
 
-A license is required to use Microsoft 365 backup in production. Contact Duplicati Inc. support or sales to obtain a license.
+A license is required to use Microsoft 365 backup in production. Contact Duplicati Inc. support or sales to obtain a license. See [Licensing and seat counting](office-365-backup-and-restore.md#licensing-and-seat-counting) for what counts toward the license.
 {% endhint %}
 
 ### Overview
@@ -29,6 +29,55 @@ A license is required to use Microsoft 365 backup in production. Contact Duplica
 * **SharePoint subsites**: Subsites beneath a site collection are included in the backup.
 * **Classification filtering**: Users, sites and groups can be filtered at the top level based on their classification using `--office365-included-user-classifications`, `--office365-included-site-classifications`, and `--office365-included-group-classifications`.
 * **Microsoft Entra ID directory**: The configuration of the tenant's directory, such as users, groups, roles, app registrations and Conditional Access policies, can be included in the backup and restored. This is not included by default, see [Microsoft Entra ID directory](office-365-backup-and-restore.md#microsoft-entra-id-directory).
+
+### Licensing and seat counting
+
+Microsoft 365 backup is licensed per seat, which is the unit referred to as "per user, site or group" in the pricing. One seat covers one user, one group **and** one site. The number of seats needed is therefore the largest of the three counts, not the sum.
+
+Each user, group or site is counted once, no matter how much data is backed up beneath it:
+
+| Type  | Counted                                                          | Not counted                                                        | Covered by the seat                                                                              |
+| ----- | ---------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| User  | Accounts with at least one assigned Microsoft 365 license        | Unlicensed accounts, including shared mailboxes without a license  | Profile, mailbox, calendar, contacts, Planner and chats, as well as To-Do and OneNote if enabled |
+| Group | Microsoft 365 (unified) groups, with or without a team           | Security groups and distribution lists                             | Group mailbox, files, Planner, and the team with its channels, channel messages, tabs and apps   |
+| Site  | SharePoint sites, subsites, and OneDrive sites of licensed users | OneDrive sites of unlicensed users                                 | Document libraries, lists and site metadata                                                      |
+
+Only the items that are included in the backup are counted, so filters and the classification options can be used to leave out items before they count toward the license. The [Microsoft Entra ID directory](office-365-backup-and-restore.md#microsoft-entra-id-directory) does not use any seats, and restores are never limited by the license.
+
+If the backup contains more users, groups or sites than the license covers, the items beyond the limit are **not backed up**, and the backup log contains a warning. The backup of the remaining items continues.
+
+#### Users and OneDrive
+
+A user counts if the account has at least one Microsoft 365 license assigned. Whether sign-in is enabled for the account does not matter.
+
+The OneDrive of a user is backed up as the personal SharePoint site of the user, and counts as a site, not as part of the user. As one seat covers both a user and a site, a tenant where each user has a OneDrive does not need additional seats for the OneDrive sites. The OneDrive sites only increase the number of seats if the total number of sites in the backup is larger than the number of users.
+
+#### Shared mailboxes
+
+Shared mailboxes without a Microsoft 365 license do not count toward the license. They are detected automatically and backed up like other mailboxes, and the same applies to room and equipment mailboxes.
+
+A shared mailbox that has a license assigned, such as an Exchange Online license for additional storage, counts as a user.
+
+#### Teams and channels
+
+A team is a Microsoft 365 group and counts as one group. There is no separate count for teams or channels. The group covers all channels in the team, including private and shared channels, with their messages, replies and tabs.
+
+The files of the standard channels are stored in the document library of the SharePoint site that belongs to the team. They are backed up as the files of the group, so the team site does not need to be included under sites as well. If the team site is also included under sites, such as for backing up the SharePoint lists on the site, it counts as one site in addition to the group.
+
+Each private and shared channel has its own SharePoint site that holds the files of the channel. These files are not part of the group. They are backed up when the site of the channel is included under sites, where each channel site counts as one site.
+
+#### Example
+
+A tenant has 10 licensed users that each have a OneDrive, 3 teams and 2 private channels:
+
+| Type            | What is counted                                                | Count |
+| --------------- | -------------------------------------------------------------- | ----- |
+| Users           | 10 licensed users                                              | 10    |
+| Groups          | 3 teams, including all channels, messages and team site files  | 3     |
+| Sites           | 10 OneDrive sites and 2 private channel sites                  | 12    |
+| **Seats needed** | The largest of the three                                      | 12    |
+
+If the files of the private channels are left out of the backup, the site count drops to 10, and 10 seats are sufficient. Each additional SharePoint site that is included under sites adds one to the site count, so including the three team sites gives 15 sites. Including all sites in the tenant also includes the root site and any communication sites. Unlicensed shared mailboxes do not change the count.
 
 ### Configure Microsoft 365 backup
 
@@ -114,8 +163,9 @@ The full list of required permissions is in the [API permissions reference](offi
 | User profile          | ✅      | ✅            | Photo and editable properties                                                                |
 | User chats            | ✅      | ❌            | Backup only. Chats can be restored to a local disk, but not into a tenant                    |
 | Chat messages         | ✅      | ❌            | Backup only, including hosted content (images)                                               |
-| Teams channels        | ✅      | ✅            | Standard and private channels                                                                |
-| Channel messages      | ✅      | ✅            | Including replies. Restored in migration mode, preserving sender and timestamp               |
+| Teams channels        | ✅      | ✅            | Standard, private and shared channels that belong to the team                                |
+| Channel messages      | ✅      | ✅            | Including replies. Restored in migration mode, preserving sender and timestamp. Does not require approval from Microsoft |
+| Channel files         | ✅      | ✅            | Standard channel files are part of the group files. Private and shared channel files are in separate SharePoint sites |
 | Channel tabs          | ✅      | ✅            | Tab configuration preserved                                                                  |
 | Team apps             | ✅      | ✅            | App installation restored                                                                    |
 | Group conversations   | ✅      | ⚠️           | <p>Threads and posts<br>Restore requires MS whitelist</p>                                    |
@@ -270,19 +320,24 @@ To-Do is not included in backups by default. Add `Tasks` to `--office365-include
 
 **Backup**
 
-* Standard and private channels enumerated.
-* Channel properties captured.
-* Messages and replies backed up.
+* All channels that belong to the team are enumerated, which covers standard, private and shared channels. There is no filtering on the channel type.
+* A shared channel is backed up with the team that hosts it. A channel that is shared into a team from another team or another tenant is not backed up as part of the receiving team.
+* Channel properties and tabs captured.
+* Messages and replies backed up. Hosted content (inline images) in channel messages is not backed up.
+* The files of standard channels are stored in the SharePoint site of the team, and are backed up as the files of the group.
+* The files of private and shared channels are stored in a separate SharePoint site for each channel. They are backed up when that site is included under sites, and are not part of the channel or the group.
 
 **Restore**
 
 * Channels created if not existing. Requires `Channel.Create`.
 * Existing channels reused by name match.
 * Messages and replies are imported in migration mode, which preserves the original sender and timestamp. Requires `Teamwork.Migrate.All`.
-* The target channel is put into migration mode for the duration of the restore, and migration is completed when the restore finishes.
+* Migration mode does not require an approval or whitelisting from Microsoft. The application permissions on your own app registration, with admin consent, are sufficient.
+* Without `Teamwork.Migrate.All` the channel messages are not restored, as there is no other way to restore them.
+* The target channel is put into migration mode for the duration of the restore, and migration is completed when the restore finishes. Members cannot post in the channel while it is in migration mode.
 * Existing messages are read to avoid duplicates, matching on sender and timestamp. Requires `ChannelMessage.Read.All`.
 * If the restore target is a team rather than a specific channel, and the original channel cannot be determined, messages are placed in a channel named "Restored".
-* Hosted content (inline images) is not restored.
+* Messages are restored with the sender, timestamp and message body. Attachments, reactions, mentions, the subject and hosted content (inline images) are not restored.
 
 #### SharePoint
 
@@ -371,7 +426,7 @@ The following objects are skipped with a warning for each object:
 | Limitation            | Description                                         | Impact                                                                    |
 | --------------------- | --------------------------------------------------- | ------------------------------------------------------------------------- |
 | Chat restore          | Chats cannot be restored into a tenant              | Chats are backup only, restore to local disk instead                      |
-| Channel message media | Cannot restore inline images                        | Hosted content lost on restore                                            |
+| Channel message media | Inline images are not backed up or restored         | Hosted content in channel messages is lost on restore                     |
 | Group calendar        | Graph only supports delegated permissions           | Group calendars cannot be backed up or restored                           |
 | Planner plan creation | Plans cannot be created via API                     | Plans must pre-exist                                                      |
 | File versions         | Only current version backed up                      | Historical versions not available                                         |

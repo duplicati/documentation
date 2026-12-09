@@ -55,6 +55,8 @@ For Microsoft 365, the following counts towards the seats:
 | Groups | Microsoft 365 (unified) groups          | Other group types, such as security and distribution groups    |
 | Sites  | SharePoint sites, OneDrive sites of licensed users | OneDrive (personal) sites of unlicensed users       |
 
+Each user, group or site is counted once, and the seat covers everything that is backed up beneath it. A team counts as one group, including all of its channels. The OneDrive of a user counts as a site, and each private or shared channel has its own SharePoint site that counts as a site if it is included. See [Licensing and seat counting](../detailed-descriptions/automation-and-integration/office-365-backup-and-restore.md#licensing-and-seat-counting) for the details and an example.
+
 After each backup, the console shows how many seats the latest backup used, broken down into users, groups and sites.
 
 {% hint style="warning" %}
