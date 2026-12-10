@@ -37,6 +37,32 @@ Additional storage is purchased in units of 100 GB on the subscription page unde
 When the subscription or trial expires, access to Duplicati Storage stops working, and the stored backups are eventually removed. Make sure to renew the subscription, or move the backups to another destination, before the subscription expires.
 {% endhint %}
 
+## Machine isolation
+
+Every machine that uses Duplicati Storage is assigned its own isolated bucket. The bucket is mapped to the **machine ID**, which is the unique ID that the machine reports when it is registered with the console. All backups made by the machine are stored in this bucket, separated by the backup ID.
+
+The isolation ensures that a problem on one machine stays on that machine. If a machine is misconfigured, compromised, or has its storage API key leaked, only the bucket for that machine can be reached. The backups from the other machines in the same organization cannot be read, changed or deleted.
+
+The isolation also has some consequences that are important to know when restoring or replacing a machine:
+
+- **A different machine sees a different bucket.** If you set up a backup with Duplicati Storage on another machine and use the same backup ID, the machine looks in its own bucket and finds no data. This is the case even when both machines belong to the same organization. To restore data on another machine, use a [restore connection string](#restore-with-a-restore-connection-string), which gives read-only access to the bucket of the original machine.
+- **A replacement machine must use the same machine ID.** If a new machine should take over from an older machine and continue the existing backups, it must be registered with the same machine ID as the machine it replaces. If it is registered with a new machine ID, it is treated as a new machine and assigned a new, empty bucket.
+
+### Replace a machine
+
+To have a new machine continue the backups from an older machine:
+
+1. Find the machine ID of the old machine. In the console, the machine ID is shown when hovering the machine name in [the machine list](the-machine-list.md).
+2. On the new machine, open **Settings** in the Duplicati user interface and add the advanced option `machine-id` to the default options, with the machine ID of the old machine as the value.
+3. [Connect the new machine to the Duplicati Console](connecting-to-the-duplicati-console.md). The machine is now registered with the machine ID of the old machine, and is mapped to the same bucket.
+4. Recreate the backups with the same **Unique Backup ID** as on the old machine, and the same encryption passphrase.
+
+{% hint style="warning" %}
+The machine ID must be set **before** the machine is registered with the console. Make sure the old machine is no longer running backups, as two machines that write to the same backup may damage it.
+{% endhint %}
+
+If you only need to get the data back, and the new machine should not continue the old backups, use a restore connection string instead.
+
 ## Storage API keys
 
 Each machine accesses Duplicati Storage with a **storage API key** that is issued by the console and sent to the machine over the console connection. The key is never entered manually, and is not stored as part of the backup configuration.
@@ -53,7 +79,7 @@ For machines that do not have a key, or if the key needs to be replaced, use the
 
 <figure><picture><source srcset="../.gitbook/assets/Screenshot 2026-09-28 at 14.50.09.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/Screenshot 2026-09-28 at 14.50.17.png" alt="The storage API key actions in the machine list" width="217"></picture><figcaption></figcaption></figure>
 
-A storage API key only gives access to the data stored by the machine it was issued for. A machine cannot read or change the backups that belong to other machines in the organization.
+A storage API key only gives access to the bucket for the machine it was issued for, as described in [Machine isolation](#machine-isolation). A machine cannot read or change the backups that belong to other machines in the organization.
 
 ## Set up a backup with Duplicati Storage
 
@@ -61,7 +87,7 @@ To use Duplicati Storage, create or edit a backup on the machine and choose **Du
 
 <figure><picture><source srcset="../.gitbook/assets/Screenshot 2026-09-28 at 14.51.59.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/Screenshot 2026-09-28 at 14.51.53.png" alt="The Duplicati Storage destination in the Duplicati client" width="563"></picture><figcaption></figcaption></figure>
 
-The only setting is the **Unique Backup ID**, which identifies the backup among the backups stored by the machine. It is filled in with the name of the backup, and is locked to prevent changing it by accident. Click the pencil button if you need to change it.
+The only setting is the **Unique Backup ID**, which identifies the backup among the backups stored in the bucket for the machine. It is filled in with the name of the backup, and is locked to prevent changing it by accident. Click the pencil button if you need to change it.
 
 {% hint style="warning" %}
 Each backup on a machine must have its own backup ID. It is recommended not to change the backup ID after the first backup has been made, as the backup will then no longer find the data that is already stored.
@@ -123,7 +149,7 @@ As long as the machine that made the backup is working, restoring is done as wit
 
 ## Restore with a restore connection string
 
-If the machine that made the backup is lost, or you need to restore the data somewhere else, the storage API key that was used by the machine is not available. For this case, the console can issue a **temporary read-only key** for the machine. The key is delivered as a restore connection string, shown as the **Destination URL**, which can be pasted into any Duplicati installation to restore the data.
+If the machine that made the backup is lost, or you need to restore the data somewhere else, the storage API key that was used by the machine is not available. Another machine in the organization cannot be used directly either, as it only has access to its own bucket and will find no data, as described in [Machine isolation](#machine-isolation). For this case, the console can issue a **temporary read-only key** for the machine. The key is delivered as a restore connection string, shown as the **Destination URL**, which can be pasted into any Duplicati installation to restore the data.
 
 The restore connection string has the following properties:
 
@@ -255,5 +281,5 @@ If the key is not revoked, it stops working when it expires after 7 days. Rotati
 | The upload failed because uploads are disabled for the account | Uploads are blocked for the organization, usually because of the quota or the subscription. Restores are still possible.                                            |
 | API key is read-only                                           | The key is a temporary read-only key, which can only be used to restore.                                                                                            |
 | API key expired                                                | The restore connection string is more than 7 days old, or has been revoked. Issue a new one from the console.                                                       |
-| No backups found from this machine                             | The machine has not stored any backups, or the restore connection string was issued for another machine. Click **Try again**, or issue a key for the right machine. |
+| No backups found from this machine                             | The machine has not stored any backups, or the restore connection string was issued for another machine. Click **Try again**, or issue a key for the right machine. This is also shown when restoring on a different machine than the one that made the backup, as each machine has its own bucket. Use a restore connection string, or register the machine with the same machine ID. |
 | Machine does not have a license                                | Keys can only be issued for machines that have a license. Assign a license to the machine and try again.                                                            |
