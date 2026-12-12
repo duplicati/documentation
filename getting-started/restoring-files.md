@@ -80,6 +80,8 @@ This is useful when the browser runs on another machine than the Duplicati serve
 
 ### Other restore options
 
+From canary 2.4.2.100 (2026-12-12), a restore to the original location does not write through a symbolic link or junction that is in the place of a folder or file in the backup. The affected files are reported as not restored, so a link that was put there after the backup cannot send the restored files to another place. If a folder was moved and a link was left in its place, or the backup was made with `--symlink-policy=follow`, add the advanced option `--allow-restore-through-symlinks` to write through such links.
+
 Duplicati will not restore permissions by default because the users and groups that were present on the machine that made the backup may not be present on the machine being restored to. Restoring the permissions can cause you to be unable to access the restored files, if your user does not have the necessary permissions.
 
 When satisfied with the settings, click the "Submit" button and the restore process will restore the files.
