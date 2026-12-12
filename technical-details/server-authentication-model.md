@@ -8,6 +8,8 @@ To authenticate with Duplicati, the authenticating system needs a password. Ther
 
 The password is not stored in plain text, it is repeatedly hashed with a [PBKDF](https://en.wikipedia.org/wiki/PBKDF2) method to ensure it is not readable from the database. This ensures that even an attacker with access to the database will not be able to obtain a password that can be used to log in.
 
+From canary 2.4.2.100 (2026-12-12), the password is hashed with 600,000 PBKDF2 iterations, where it was 10,000. A password that was stored with fewer iterations is hashed again the next time it is used to sign in.
+
 When the password is provided, it is compared to the hashed value that is stored, and only if the password was the same, is the access granted. The access in Duplicati is granted in the form of a long-lived Refresh Token, usually stored as a protected cookie. Since cookie based authentication has a number of weaknesses, the cookie is only used to obtain a short-lived Access Token.
 
 The Access Token is never persisted, it only lives in the browser's memory to protect it as much as possible from various attacks. If any tool needs access to call Duplicati, it can also request an access token directly with the password, and then call the API methods with the Access Token.
