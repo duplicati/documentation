@@ -14,6 +14,8 @@ To support different ways of deploying the settings file, 3 locations are checke
 * The file pointed to by `DUPLICATI_PRELOAD_SETTINGS`
 * Inside the data folder
 
+On Windows, an upgrade with the MSI up to canary 2.4.1.104 (2026-12-05), beta 2.4.2.0 and stable 2.4.1.2 removes a `preload.json` in the installation folder. From canary 2.4.2.100 (2026-12-12), the file is kept, also when upgrading from an earlier version. With an earlier version, keep a copy of the file and put it back after the upgrade.
+
 For security reasons, all these paths are expected to be writeable only by Administrator/root so unprivileged users cannot modify the values. If the settings contains secrets, make sure that only the relevant users can read them.
 
 {% hint style="warning" %}
