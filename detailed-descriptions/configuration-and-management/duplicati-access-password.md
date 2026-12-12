@@ -54,6 +54,12 @@ Once you have obtained the link, simply click it or paste it into a browser. Not
 
 After a password has been set, the link will no longer be generated.
 
+{% hint style="info" %}
+From canary 2.4.2.100 (2026-12-12), the link is only written to the console, and no longer to the log, as the log can end up where other users can read it. The log only says that the password is auto-generated and how to set one. A service usually has no console, so set the password with [ServerUtil](#change-password-with-serverutil) or, for a Windows Service, with `Duplicati.WindowsService.exe RESET-PASSWORD` as Administrator. Each sign-in link can only be used once, and the link is no longer in the query string of the URL but in the fragment after `#`, so a proxy does not log it.
+
+The link that the TrayIcon opens the browser with lasts 60 seconds, where it lasted 5 minutes before, and is passed to the browser through a temporary file instead of on the command line.
+{% endhint %}
+
 ## Change password with ServerUtil
 
 If you are not using the TrayIcon or you have disabled the signin feature, but lost the password somehow, you can change the password with [ServerUtil](../../duplicati-programs/command-line-interface-cli-1/serverutil.md) in some cases.
