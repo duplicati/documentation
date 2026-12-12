@@ -54,6 +54,8 @@ The Agent settings are stored in a file called `agent.json` in the same folder w
 
 To protect the settings file passphrase, it is possible to use the [secret provider](../detailed-descriptions/security-and-secrets/using-the-secret-provider/).
 
+From canary 2.4.2.100 (2026-12-12), the Agent also encrypts the values in the settings file when no passphrase is given, if the default secret provider can store secrets. It creates a random key and stores it in the provider as the secret `duplicati-agent-settings-key`. For now this works on Windows, as the other operating systems usually have no key store for a service that runs without a desktop. If the settings file is already encrypted and the provider has no key for it, no new key is created, as it could not read the file.
+
 ## Configuring the hosted server
 
 The Agent is not intended to be accessible locally and for that reason, it is locked down with a number of settings. If you need to configure the Server, most of the options can be given to the Agent and passed on to the server. This includes `--webservice-port` and `--settings-encryption-key`.
