@@ -279,7 +279,7 @@ Or copy the `skills/duplicati-backup` folder from the repository into the skills
 
 Backups are given by ID or exact name, and versions by time, as version numbers shift each time a backup runs. A restore through MCP can only write to a local folder, not to a remote destination.
 
-Tasks run one at a time, in queue order, and a backup or restore can take from seconds to hours. Task IDs are forgotten when the server restarts. If the server is paused, a waiting task does not start until the server is resumed, which `wait_for_task` reports to the agent.
+Unless the server is set to [run several tasks at the same time](../configuration-and-management/scheduling-and-running-backups-in-order.md#running-several-tasks-at-the-same-time), tasks run one at a time, in queue order, and a backup or restore can take from seconds to hours. Task IDs are forgotten when the server restarts. If the server is paused, a waiting task does not start until the server is resumed, which `wait_for_task` reports to the agent.
 
 When a tool is refused, for example because the token has a lower level or the backup is not in its list, the agent gets a message saying why, so it can ask you for a token with more access.
 
