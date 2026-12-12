@@ -30,6 +30,8 @@ All the configuration is stored in the data folder, which holds the [server data
 
 If the service was first installed with a version older than 2.1.0.108, the service data folder can instead be `C:\Windows\System32\config\systemprofile\AppData\Local\Duplicati`. If you have set `--server-datafolder` or `DUPLICATI_HOME`, use that folder instead. See the [database location](../../detailed-descriptions/database-and-storage/the-server-database.md#database-location) section for details.
 
+From canary 2.4.2.100 (2026-12-12), a server on Windows that has no backups warns when it finds a server database in another data folder: the folder of the service, or `AppData\Local\Duplicati` or `AppData\Roaming\Duplicati` in a user profile it can read. The warning names the folder and links to this guide. It is removed once the server has a backup. Nothing is moved automatically.
+
 ## Why the database must be decrypted
 
 From Duplicati 2.3, the secrets in the server database are [encrypted with a key](../../detailed-descriptions/database-and-storage/the-server-database.md#securing-the-database) that is stored in the Windows Credential Manager of the account that runs Duplicati. The user and the LocalSystem account do not share credentials, so a database that is copied as-is cannot be read in the other context, and Duplicati will refuse to start with it.
