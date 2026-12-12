@@ -128,3 +128,15 @@ The final step is to instruct Duplicati to use the self-hosted OAuth server inst
 <figure><img src="../../.gitbook/assets/Screenshot 2025-02-04 at 23.32.32.png" alt=""><figcaption><p>Adding the OAuth URL to Duplicati</p></figcaption></figure>
 
 Don't forget to click "OK" to save the settings. Once configured, the "AuthID" links in the UI will point to your self-hosted OAuth server, and all authorization is done purely through the self-hosted OAuth server.
+
+From canary 2.4.2.100 (2026-12-12), the URL can be given with or without `/refresh` at the end: if the URL has no path, `/refresh` is added, and a path that is given is kept, so a server behind a proxy with its own path also works.
+
+### Allowing the self-hosted OAuth server
+
+From canary 2.4.2.100 (2026-12-12), Duplicati only sends an AuthID to the built-in OAuth servers and the servers listed in `--oauth-allowed-servers`. A server is matched on scheme, host and port, and several servers are separated with commas. The list can only be given when the program starts, so a stored backup, an imported configuration or a call to the API cannot add a server. Start the [Server](../../duplicati-programs/server.md), TrayIcon or Agent with the option, for example:
+
+```
+duplicati-server --oauth-allowed-servers=https://localhost:8080
+```
+
+The command line programs, such as the [CLI](../../duplicati-programs/command-line-interface-cli.md), take the same option. A server set with the environment variable `DUPLICATI_OAUTH_SERVICE` when the program starts is allowed without the option. Without it, a backup that uses another server fails with the message that the OAuth server is not allowed.
