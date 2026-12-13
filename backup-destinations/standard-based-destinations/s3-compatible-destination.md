@@ -40,21 +40,19 @@ Note that the default for S3 is to use unencrypted connections. The connections 
 
 Make sure you consult the provider documentation to get the server name you need for the bucket region. If you are using AWS, [see the AWS S3 description](../provider-specific-destinations/amazon-s3-destination.md).
 
-## Choosing the client
+## The S3 client
 
-The S3 storage destination can either use the [AWS S3 library](https://docs.aws.amazon.com/sdk-for-net/v3/developer-guide/csharp_s3_code_examples.html) or [Minio library](https://min.io/docs/minio/linux/developers/dotnet/minio-dotnet.html), and you can choose the library to use with `--s3-client=minio`.
+The S3 storage destination uses the [AWS S3 library](https://docs.aws.amazon.com/sdk-for-net/v3/developer-guide/csharp_s3_code_examples.html).
 
-Generally, both libraries will work with most providers, but the AWS library has some defaults that may not be compatible with other providers. While you can configure the settings, it may be simpler to use Minio with the default settings.
+Up to canary 2.4.1.104 (2026-12-05), beta 2.4.2.0 and stable 2.4.1.2, it could also use the [Minio library](https://min.io/docs/minio/linux/developers/dotnet/minio-dotnet.html), chosen with `--s3-client=minio`. The Minio client is removed from canary 2.4.2.100 (2026-12-12). A backup that still has `--s3-client=minio` uses the AWS library, lists the files with the ListObjectsV2 API unless `--s3-list-api-version` is set, and logs a warning that asks you to remove the option.
 
 ## Using non-AWS storage
 
-Most providers other than AWS S3 use an older version of the protocol, so to connect to them you often need to set either the option `--s3-disable-chunk-encoding` or use the Minio client with `--s3-client=minio` (but not both):
-
-<figure><picture><source srcset="../../.gitbook/assets/Screenshot 2025-11-03 at 14.36.22.png" media="(prefers-color-scheme: dark)"><img src="../../.gitbook/assets/Screenshot 2025-11-03 at 14.36.28.png" alt="Advanced options picked for compatibility with non-AWS storage"></picture><figcaption></figcaption></figure>
+Most providers other than AWS S3 do not accept the chunked uploads that the AWS library makes by default, so to connect to them you need to set the option `--s3-disable-chunk-encoding`. From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, Duplicati sets it for servers that do not end with `.amazonaws.com` or `.amazonaws.com.cn`, unless you set it yourself. Set it to `false` to keep chunk encoding. With stable 2.4.1.2 or earlier, set the option yourself, or use the Minio client with `--s3-client=minio` (but not both).
 
 Other options that can help with some providers:
 
-* `--s3-disable-payload-signing` disables payload signing, which is not supported by all providers. This only applies to the AWS client.
+* `--s3-disable-payload-signing` disables payload signing, which is not supported by all providers. Before canary 2.4.2.100 (2026-12-12), this only applies to the AWS client.
 * `--s3-authentication-region` sets the region used when signing requests. If it is not set, the region from `--s3-location-constraint` is used. This option is available from Duplicati 2.3.0.0.
 * `--s3-recursive-list` lists all objects below the folder path, including objects in subfolders. By default, only the objects directly in the folder path are listed.
 
@@ -72,7 +70,7 @@ With S3 it is also possible to set the storage class which is sometimes used to 
 
 ## List API version
 
-Duplicati lists the files in the bucket with the S3 ListObjects API. Some S3-compatible providers have problems with this API, but work with the newer ListObjectsV2 API. If listing the files fails with your provider, you can switch to ListObjectsV2 with the option `--s3-list-api-version=v2`. The possible values are `v1` and `v2`, and the default is `v1`. This option applies to the AWS client, which is the default client. This option is available from Duplicati 2.4.1.0.
+Duplicati lists the files in the bucket with the S3 ListObjects API. Some S3-compatible providers have problems with this API, but work with the newer ListObjectsV2 API. If listing the files fails with your provider, you can switch to ListObjectsV2 with the option `--s3-list-api-version=v2`. The possible values are `v1` and `v2`, and the default is `v1`. This option is available from Duplicati 2.4.1.0. Before canary 2.4.2.100 (2026-12-12), it only applies to the AWS client, which is the default client.
 
 ## Server-side encryption
 
@@ -93,4 +91,4 @@ These options adjust how the role is assumed:
 * `--s3-assume-role-external-id` gives the external id that the trust policy of the role requires.
 * `--s3-sts-endpoint` uses another STS endpoint than the one of AWS, such as the one of a MinIO server, given as a URL. Without it, the global AWS endpoint is used, or the one of the authentication region.
 
-Assuming a role is only supported by the AWS client, so it cannot be combined with `--s3-client=minio`.
+Before canary 2.4.2.100 (2026-12-12), assuming a role is only supported by the AWS client, so it cannot be combined with `--s3-client=minio`.
