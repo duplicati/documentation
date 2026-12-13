@@ -60,7 +60,7 @@ Besides the configuration listed below, it is also possible to run [Duplicati in
 
 If you would like to run the Server as a service the `.rpm` and `.deb` packages includes a regular systemd service. If you are installing from the `.zip` package, you can grab the [service file from the source code](https://github.com/duplicati/duplicati/tree/master/ReleaseBuilder/Resources/debian/systemd) and install it manually on your system.
 
-If you need to pass options to the server, edit the settings file at `/etc/default/duplicati` (`.deb` packages) or `/etc/sysconfig/duplicati` (`.rpm` packages). Make sure you only edit the configuration file and not the service file as it will be overwritten when a new version is installed. The settings file should look something like this:
+If you need to pass options to the server, edit the settings file at `/etc/default/duplicati` (`.deb` packages) or `/etc/sysconfig/duplicati` (`.rpm` packages). Make sure you only edit the configuration file and not the service file as it will be overwritten when a new version is installed. From canary 2.4.2.100 (2026-12-12), the packages install the settings file so only `root` can read it (mode `600`), also when an existing file is kept in an upgrade, and the file has a note not to put passwords or other secrets in `DAEMON_OPTS`, as the options are on the command line of the service, where any local user can read them. The settings file should look something like this:
 
 ```
 # Defaults for duplicati initscript
@@ -98,7 +98,7 @@ Do not give the password as an argument to the command, as that would briefly ex
 If the settings file contains `--webservice-password`, treat that password as known to every user with an account on the machine:
 
 1. Remove the `--webservice-password` option from `DAEMON_OPTS` in the settings file.
-2. Restrict the settings file, so only `root` can read it: `sudo chmod 600 /etc/default/duplicati` (or `/etc/sysconfig/duplicati`).
+2. Restrict the settings file, so only `root` can read it: `sudo chmod 600 /etc/default/duplicati` (or `/etc/sysconfig/duplicati`). From canary 2.4.2.100 (2026-12-12), the packages do this when they are installed or upgraded.
 3. Restart the service with `sudo systemctl restart duplicati.service`.
 4. Set a new password with `sudo duplicati-server-util change-password`. Do not reuse the old password. From canary 2.4.1.101 and stable 2.4.1.1, this also invalidates all existing logins and issued tokens; on older versions, also start the server once with `--webservice-reset-jwt-config=true`.
 5. If other users have access to the machine, review the backup configurations and the logs for changes you did not make, such as unknown backups or `--run-script-before` options.
