@@ -92,3 +92,7 @@ These options adjust how the role is assumed:
 * `--s3-sts-endpoint` uses another STS endpoint than the one of AWS, such as the one of a MinIO server, given as a URL. Without it, the global AWS endpoint is used, or the one of the authentication region.
 
 Before canary 2.4.2.100 (2026-12-12), assuming a role is only supported by the AWS client, so it cannot be combined with `--s3-client=minio`.
+
+From canary 2.4.2.100 (2026-12-12), the role can also be assumed with an OpenID Connect token instead of an access key, for storage that gives roles to users of an identity provider, such as AWS with an OpenID Connect provider, or Ceph RGW or RustFS with Keycloak. Give the file that holds the token with `--s3-web-identity-token-file`, together with `--s3-assume-role-arn`. Duplicati then assumes the role with `AssumeRoleWithWebIdentity`, and the access key and secret are not needed. The file is read again each time the credentials of the role are renewed, so it can be a file that is replaced while the backup runs, such as the service account token that Kubernetes mounts in a pod, or one that an OpenID client keeps up to date. For a storage server other than AWS, give the URL of its STS with `--s3-sts-endpoint`.
+
+`--s3-web-identity-token-file` cannot be used without `--s3-assume-role-arn`, nor together with `--s3-assume-role-external-id`, as a role assumed with a web identity token takes no external id. If the token file is missing, cannot be read or is empty, the operation stops with an error that names the file.
