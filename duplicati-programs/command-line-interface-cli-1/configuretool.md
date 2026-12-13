@@ -28,6 +28,10 @@ After running the `generate` command once, Duplicati will be configured for HTTP
 
 The `https` subcommand manages HTTPS certificates. It supports the following operations:
 
+{% hint style="info" %}
+From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, the commands that open the server database also take `--secret-provider` and `--secret-provider-pattern`, as given to the server. With them, `--settings-encryption-key` can be the name of a secret, such as `--settings-encryption-key='$name' --secret-provider=env://`, and the key is read from the [secret provider](../../detailed-descriptions/security-and-secrets/using-the-secret-provider/) as the server does when it starts. The pattern defaults to `$`.
+{% endhint %}
+
 ### Generating Certificates
 
 To generate a new CA and server certificate:

@@ -102,6 +102,8 @@ Using this option will scan all paths provided, either using the `*` drive lette
 
 The marker can also be used without alternate paths. This protects a network share or disk that is mounted on a folder: if the share is not mounted, the empty mount point does not have the marker file, and Duplicati does not write the backup into it.
 
+From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, a backup can be set to run when its drive is connected, or to wait for the drive instead of failing when it is not connected. See [the options for scheduled runs](../../detailed-descriptions/configuration-and-management/scheduling-and-running-backups-in-order.md#options-for-scheduled-runs).
+
 ## Authentication (Windows Only)
 
 On Windows, the shares can be authenticated with a username and password (not with integrated authentication). This uses a [Windows API](https://learn.microsoft.com/en-us/windows/win32/api/winnetwk/nf-winnetwk-wnetaddconnection2a) to authenticate prior to accessing the share.

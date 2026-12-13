@@ -154,6 +154,30 @@ Even if this rule is last, it will exclude the entire folder. Since the folder i
 
 Besides filters, these options leave files out of a backup. They can be added as advanced options to a backup in the UI, or given on the command line.
 
+### Exclusion files in source folders
+
+From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, a file named `.duplicati-ignore` in a source folder, or in any folder below it, holds rules for what to leave out below that folder. The rules are written like a `.gitignore` file:
+
+```
+# Build output and temporary files
+build/
+*.tmp
+!keep.tmp
+/cache/
+```
+
+* One pattern per line. Empty lines and lines starting with `#` are skipped.
+* A pattern without a `/`, or with one only at the end, matches the name at any depth below the folder of the file. A pattern with a `/` at the start or in the middle is matched from the folder of the file.
+* A pattern ending with `/` only matches folders, and what is in them.
+* `*` and `?` do not match a `/`, `**` matches any number of folders, and `[...]` matches one of the characters.
+* A line starting with `!` includes again what an earlier line excluded. Within a file, the last matching line decides.
+* A file in a folder further down takes precedence over a file further up.
+* Use `\` before a character to match it literally, such as `\#` or `\!` at the start of a line.
+
+The exclusion files are read before the filters of the backup, so a path that an exclusion file leaves out cannot be included again with a filter. A source folder itself is never left out. Whether the names are matched case-sensitively follows the file system. The exclusion file itself is backed up, and a file that cannot be read gives a warning and is ignored. The verbose log tells which paths were left out by an exclusion file.
+
+Use `--exclusion-file-name` to read files with another name, such as `--exclusion-file-name=.gitignore`, or set it to an empty value to not read any. `.gitignore` files are not read by default. The exclusion files are also used by `test-filters`, but not by sync jobs.
+
 ### Staying on one file system
 
 `--one-file-system` makes the backup stay on the file systems of the source folders, like the rsync option of the same name. A folder below a source folder where another file system or volume is mounted, such as a disk, a network share or a virtual file system like `/proc`, is left out together with its contents. A source folder is always included, even when it is a mount point itself.
