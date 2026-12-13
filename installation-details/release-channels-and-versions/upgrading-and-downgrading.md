@@ -28,6 +28,16 @@ The install is handled by a small helper program. The running Duplicati starts t
 
 Docker, Synology and QNAP installations cannot be updated this way, and do not show the install button. Update these by installing the new image or package as usual.
 
+From canary 2.4.2.100 (2026-12-12), the old user interface can also install an update, with "Install update now" on the "About" page and "Install" in the update notification. While the update is downloaded and prepared, the steps are shown and the update can be cancelled, until the server restarts to install it. When the server cannot install updates, the "About" page shows the reason, and the download link stays.
+
+### Installing updates automatically
+
+From canary 2.4.2.100 (2026-12-12), the server can install an update as soon as the update check finds it. Turn on "Install updates automatically" under the update channel on the "Settings" page of the old user interface, or set the server setting `auto-install-updates` to `true`. The new user interface has no field for it yet. When the setting is on:
+
+* An update is installed right away when no task runs or waits in the queue. Otherwise the install waits until the queue is empty, so a backup is not interrupted.
+* A version that failed to install is not tried again for 24 hours.
+* An installation that cannot install updates, such as Docker, Synology or QNAP, keeps offering the update as before.
+
 {% hint style="warning" %}
 This is the first version of the new updater. When Duplicati runs as a service with a separate TrayIcon, the TrayIcon is stopped during the update so no files are locked, but it is not started again afterwards. The service itself is restarted. Start the TrayIcon again manually after the update.
 {% endhint %}

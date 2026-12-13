@@ -121,6 +121,10 @@ secrets:
 
 It is also possible to use one of the other secret providers, such as one that fetches secrets from a secure key vault. In this case, you do not need the `secrets.json` file, but can just configure the provider.
 
+## Backing up the files of the host
+
+To back up the files of the host, mount them into the container, such as with `-v /:/source`, and choose the mounted folder as the source. The host's files then also include the container's own files, such as the temporary files of the running backup, which makes the source grow without end. From canary 2.4.2.100 (2026-12-12), Duplicati finds the folders of its own container from `/proc/self/mountinfo` and leaves them out of the backup, with an information message in the log. Nothing changes outside a container.
+
 ## Read locked files
 
 Duplicati has support for LVM-based snapshots which is the recommended way for getting a consistent point-in-time copy of the disk. For some uses, it is not possible to configure LVM snapshots, and this can cause problems due to some files being locked. By default, Duplicati will respect the advisory file locking and fail to open locked files, as the lock is usually an indication that the files are in use, and reading it may not result in a meaningful copy.
