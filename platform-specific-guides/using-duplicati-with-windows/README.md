@@ -150,6 +150,9 @@ Duplicati has several implementations for creating the VSS snapshot, which can b
 
 * `Native`: calls the Windows VSS API directly and does not need anything extra installed. This is the default on all architectures.
 * `Wmi`: creates the snapshot through WMI without asking the VSS writers, such as MSSQL and Hyper-V, to flush their data, so it has fewer features. Use it if you only need to back up locked files. It replaces the `Wmic` provider.
+
+From canary 2.4.2.100 (2026-12-12), these two are the only providers. A job saved with `Vanara` or `AlphaVSS` uses `Native`, and one saved with `Wmic` uses `Wmi`. Up to canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, there are also:
+
 * `Vanara` (experimental) and `AlphaVSS` (legacy): require the Visual C++ Redistributable to be installed. They are not available on Arm64.
 
 In earlier versions, and in the stable releases up to 2.4.1.1, the providers are:
