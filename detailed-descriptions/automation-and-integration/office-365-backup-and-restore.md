@@ -13,6 +13,8 @@ Microsoft 365 backup and restore was added in Stable 2.3
 {% hint style="warning" %}
 Without a license, the Microsoft 365 backup feature is limited to **5 users, 5 groups and 5 sites**, which is intended for testing. The license counter excludes unlicensed shared mailboxes. The Office 365 backup feature is source-available, but **not open-source** like the rest of Duplicati. There are no limitations on restore.
 
+From canary 2.4.2.100 (2026-12-12), a backup that runs without a license gives a warning on each run, so it is clear that it uses the test license for evaluation.
+
 A license is required to use Microsoft 365 backup in production. Contact Duplicati Inc. support or sales to obtain a license. See [Licensing and seat counting](office-365-backup-and-restore.md#licensing-and-seat-counting) for what counts toward the license.
 {% endhint %}
 

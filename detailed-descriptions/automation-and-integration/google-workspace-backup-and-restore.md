@@ -15,6 +15,8 @@ Google Workspace backup and restore was added in Stable 2.3
 {% hint style="warning" %}
 The Google Workspace backup feature has a limit that covers up to **5 users, groups, shared drives, or sites**. The Google Workspace backup feature is source-available, but **not open-source** like the rest of Duplicati. There are no limitations on restore.
 
+From canary 2.4.2.100 (2026-12-12), a backup that runs without a license gives a warning on each run, so it is clear that it uses the test license for evaluation.
+
 A license is required to use Google Workspace backup in production. Contact Duplicati Inc. support or sales to obtain a license.
 {% endhint %}
 

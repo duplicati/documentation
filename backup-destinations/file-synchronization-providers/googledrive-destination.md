@@ -22,6 +22,8 @@ googledrive://<folder>/<subfolder>?authid=<authid>
 
 To use Google Drive you must first obtain an `AuthID` by using a Duplicati service to log in to Google and approve the access. See the [page on the OAuth Server](../../duplicati-programs/oauth-server.md) for different ways to obtain an AuthID.
 
+From canary 2.4.2.100 (2026-12-12), Duplicati uses version 3 of the Drive API, where it used version 2 before. The options and the login are the same, so existing backups need no changes.
+
 ## Access levels
 
 Duplicati can work with limited access to Google Drive, where it only has access to its own files. This access is recommended, because it prevents accidents where files not relevant for Duplicati can be read or written. On the community server, this option is called "Google Drive (limited)".

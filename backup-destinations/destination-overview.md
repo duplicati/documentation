@@ -12,6 +12,8 @@ Some storage providers support multiple protocols with each their strengths, and
 
 Each storage destination has a number of options that can be provided via a URL like format. The options should preferably be provided as part of the URL, but can also be provided via regular commandline options. For instance, the `--use-ssl=true` flag can also be added to the URL with `&use-ssl=true`. If both are provided, the URL value is used.
 
+Special characters in a value must be URL encoded, such as `%20` for a space. From canary 2.4.2.100 (2026-12-12), a `+` in the username or password in front of the host, as in `ftp://user:pass@host/folder`, is read as a plus sign, where it was read as a space before. If a space is written as `+` there, change it to `%20`. A username and password given with `--auth-username` and `--auth-password`, also in the query of the URL, are not affected.
+
 {% hint style="warning" %}
 Each backup created by Duplicati **requires a separate folder**. Do not create two backups that use the same destination folder as they will keep breaking each other.
 {% endhint %}
