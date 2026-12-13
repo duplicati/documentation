@@ -24,6 +24,14 @@ If the backups are running irregularly, where the backups are triggered by some 
 
 Another special case is that if the source data has not changed at all, which is uncommon, Duplicati will not make a new version, as it would be identical to the previous version. In such a setup, it may be preferable to use a version count, despite regularly scheduled backups.
 
+## Size limit
+
+From canary 2.4.2.100 (2026-12-12), `--keep-size` deletes the oldest versions when the backup takes more space than a size you set, such as `--keep-size=500GB`. It is applied after each backup and in the `delete` command. The UI has no field for it yet, so set it as an advanced option. It works together with the options on this page: it is applied last, to the versions the other options keep, so it can delete more versions but never keeps one they would delete.
+
+The space is estimated from the local database. Data that a newer version still uses is not counted as freed, so deleting old versions of files that rarely change frees little. The newest version is always kept, even when it alone takes more than the limit; in that case a warning is shown.
+
+After deleting versions, the unused data of the deleted versions is compacted until the block volumes fit in the limit, also when the default `--threshold` would not start a compact. With `--no-auto-compact`, nothing is compacted, so the destination can stay above the limit until a compact runs.
+
 ## Retention policy
 
 The retention policy is a "bucket" based strategy, where you define how many backups to keep in each "bucket" and what a "bucket" covers. With this strategy, it is possible to get something similar to [grandfather-father-son](https://en.wikipedia.org/wiki/Backup_rotation_scheme#Grandfather-father-son) style backup rotations.
