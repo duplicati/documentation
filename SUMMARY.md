@@ -29,6 +29,7 @@
 * [Preload settings](detailed-descriptions/configuration-and-management/preload-settings.md)
 * [Retention settings](detailed-descriptions/configuration-and-management/retention-settings.md)
 * [Multiple backup destinations](detailed-descriptions/configuration-and-management/multiple-backup-destinations.md)
+* [Spreading a backup over several destinations](detailed-descriptions/configuration-and-management/spreading-a-backup-over-several-destinations.md)
 * [Remote sources](detailed-descriptions/configuration-and-management/remote-sources.md)
 * [Sync jobs](detailed-descriptions/configuration-and-management/sync-jobs.md)
 * [Scheduling and running backups in order](detailed-descriptions/configuration-and-management/scheduling-and-running-backups-in-order.md)
