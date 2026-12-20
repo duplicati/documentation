@@ -28,3 +28,11 @@ At the end of the backup, when all files are processed, and all blocks are uploa
 After the upload, a check is made to ensure that the remote storage looks as expected, and a few random volumes are downloaded to ensure the backup data is available.
 
 If there are any retention rules active, Duplicati will then remove old lists, and possibly start to reclaim some remote storage by consolidating remote volumes.&#x20;
+
+## Sparse files
+
+A sparse file, such as a virtual machine disk or a disk image, has a large length, but only takes the space of its data on disk. The rest are holes that read as zeros. Duplicati reads such a file in its full length, but a block that only holds zeros is the same as every other such block, so it is stored only once. A 4 GiB sparse file with 32 MiB of data uploads about 32 MiB.
+
+The whole length is still read and checked, so a large sparse file takes longer to back up than its data alone would.
+
+To keep the holes when the file is restored, see [sparse files](../understanding-restore/how-restore-works.md#sparse-files) in How Restore Works.
