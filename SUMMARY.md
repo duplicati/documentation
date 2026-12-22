@@ -64,6 +64,7 @@
 ## Database & Storage
 
 * [The local database](detailed-descriptions/database-and-storage/the-local-database.md)
+* [Disk space for the database and temporary files](detailed-descriptions/database-and-storage/disk-space-for-the-database-and-temporary-files.md)
 * [The server database](detailed-descriptions/database-and-storage/the-server-database.md)
 * [Parity error correction](detailed-descriptions/database-and-storage/parity-error-correction.md)
 
