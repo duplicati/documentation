@@ -16,3 +16,4 @@ If you use the [TrayIcon](../../../duplicati-programs/trayicon.md), errors and w
 * [Send HTTP message](sending-http-notifications.md)
 * [Send Telegram message](sending-telegram-notifications.md)
 * [Send live status reports](sending-live-status-reports.md) (progress of running operations)
+* [Send Prometheus metrics](sending-prometheus-metrics.md)
