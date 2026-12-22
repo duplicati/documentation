@@ -10,7 +10,7 @@ Multiple backup destinations are available from Duplicati 2.3.0.0.
 
 A backup job can have more than one destination. The backup is made to the first destination as usual, and after each successful backup, Duplicati copies the backup files from the first destination to each of the other destinations. This makes it possible to follow a 3-2-1 backup strategy (3 copies of the data, on 2 different media, 1 of them offsite) with a single backup job, for instance with a local drive as the first destination and a cloud provider as the second.
 
-The other destinations hold exact copies of the backup files, so each of them can be used on its own to [restore files](../../getting-started/restoring-files.md) if the first destination is lost.
+The other destinations hold exact copies of the backup files, so each of them can be used on its own to [restore files](../../getting-started/restoring-files.md) if the first destination is lost. To spread the files over several destinations instead, so that their space adds up, see [Spreading a backup over several destinations](spreading-a-backup-over-several-destinations.md).
 
 ## Adding a destination in the UI
 

@@ -22,6 +22,14 @@ The service runs as a different account than the TrayIcon and has its own data f
 When running Duplicati as a Windows Service this means Duplicati has full access to the machine, and you must be careful not to allow access to the service. Make sure that you do not store the password insecurely and do not enable remote access to Duplicati.
 {% endhint %}
 
+## Backing up the files of the users
+
+The service runs as the LocalSystem account, so the special folders in the source picker, such as "Home" and "Documents", are those of that account and not of the users.
+
+From canary 2.4.2.101 (2026-12-18), the source picker of the service also lists the home folder of each user of the computer, such as "Home (alice)" for `C:\Users\alice`. The folder is stored in the backup as `%USER_HOME_alice%`, which points to the same folder if Duplicati later runs as a user. The list is read when the service starts, so the folder of a new user is listed after the service is restarted.
+
+The same applies when Duplicati runs as root on Linux or macOS. On Linux the users are read from `/etc/passwd`, so users that only exist in a directory service such as LDAP are not listed.
+
 ## Using the Windows Installer
 
 When running the Windows Installer package, simply check the "Install Duplicati as a Windows Service" option:
