@@ -45,6 +45,7 @@ Destinations in this category are general purpose enough, or commonly used, so t
 * [WebDAV](standard-based-destinations/webdav-destination.md)
 * [OpenStack](standard-based-destinations/openstack-destination.md)
 * [Rclone](standard-based-destinations/rclone-destination.md) (binary required)
+* [Command line tool](standard-based-destinations/command-line-tool-destination.md) (runs a tool you choose)
 * [SMB](standard-based-destinations/cifs-aka-smb-destination.md) (aka CIFS, Windows network shares)
 
 ## Provider specific destinations
