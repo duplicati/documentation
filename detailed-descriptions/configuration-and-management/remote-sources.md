@@ -16,6 +16,8 @@ Remote sources are also used for the [Microsoft 365](../automation-and-integrati
 
 In Duplicati 2.4 the following [destinations](../../backup-destinations/destination-overview.md) can also be used as remote sources: File, SFTP (SSH), SMB, S3, IDrive e2, Box, Dropbox, Google Drive, and the Microsoft Graph based destinations (OneDrive, SharePoint, Microsoft Group).
 
+The messages of a mailbox can be backed up with the [IMAP source](../automation-and-integration/imap-mailbox-backup.md).
+
 ## Lost connections and timeouts
 
 From canary 2.4.1.100, a file read from a remote source is resumed if the connection is lost while reading. Duplicati reconnects, reads the file again up to where it stopped, and checks that this part did not change, before it continues. A file that the remote source cuts short is rejected with a warning and not stored, instead of being stored as if it was complete.
