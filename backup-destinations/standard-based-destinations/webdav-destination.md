@@ -42,6 +42,32 @@ To set it up, enter the server, the username and password, and the folder to sto
 
 When a backup is edited, a WebDAV URL with `/remote.php/dav/files/` in it is shown as a Nextcloud or ownCloud destination again. The old user interface only does this when the user in the path is the same as the username. On the command line, use the URL above with the WebDAV destination.
 
+## Using WebDAV as a remote source
+
+From canary X.X.X.X, the files on a WebDAV server can be included in a backup as a [remote source](../../detailed-descriptions/configuration-and-management/remote-sources.md). All files in the folder and its sub-folders are included.
+
+In the user interface, click "Add remote path" on the "Source Data" step and pick "WebDAV". For files on a Nextcloud or ownCloud server, pick "Nextcloud / ownCloud" instead and enter only the folder. The path to the files of the user is added for you.
+
+On the command line, add the URL as a source path:
+
+```
+duplicati-cli backup <destination url>
+  "@/remote/share|webdav://<hostname>/<path>?use-ssl=true&auth-username=<username>&auth-password=<password>"
+```
+
+### Calendars and address books
+
+CalDAV calendars and CardDAV address books are WebDAV folders, so they can be backed up in the same way. Each event is a `.ics` file, and each contact is a `.vcf` file. Use the address of the calendar or address book as the path. The address depends on the server, for example:
+
+| Server                 | Calendar                                              | Address book                                                    |
+| ---------------------- | ----------------------------------------------------- | --------------------------------------------------------------- |
+| Radicale               | `<username>/<calendar>`                               | `<username>/<address book>`                                     |
+| Nextcloud and ownCloud | `remote.php/dav/calendars/<username>/<calendar>`      | `remote.php/dav/addressbooks/users/<username>/<address book>`   |
+
+The events and contacts are stored exactly as the server returns them. The properties of the calendar or address book itself, such as its display name and color, are not files and are not backed up.
+
+The files are restored to a local folder. They are not written back to the server, so import the restored `.ics` and `.vcf` files with a calendar or contacts program.
+
 ## Authentication method
 
 There are three different authentication methods supported with WebDAV:

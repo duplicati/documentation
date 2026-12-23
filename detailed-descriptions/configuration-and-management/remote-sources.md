@@ -16,6 +16,8 @@ Remote sources are also used for the [Microsoft 365](../automation-and-integrati
 
 In Duplicati 2.4 the following [destinations](../../backup-destinations/destination-overview.md) can also be used as remote sources: File, SFTP (SSH), SMB, S3, IDrive e2, Box, Dropbox, Google Drive, and the Microsoft Graph based destinations (OneDrive, SharePoint, Microsoft Group).
 
+From canary X.X.X.X, WebDAV can be used as well. This covers file shares, and also [calendars and address books](../../backup-destinations/standard-based-destinations/webdav-destination.md#using-webdav-as-a-remote-source) on a CalDAV or CardDAV server.
+
 The messages of a mailbox can be backed up with the [IMAP source](../automation-and-integration/imap-mailbox-backup.md).
 
 ## Lost connections and timeouts
