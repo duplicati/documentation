@@ -76,8 +76,10 @@ The scheduler options are handled by the server, so they are no longer listed fo
 | `--disable-on-battery` | Skips scheduled runs while the computer runs on battery power. If the power source is mains or unknown, the backup runs as usual. |
 | `--run-skipped-on-ac-power` | Used together with `--disable-on-battery`. A scheduled run that was skipped on battery power is started once, as soon as the computer is no longer on battery power, provided the backup is still scheduled and enabled. Without this option, a skipped run waits for the next scheduled time. |
 | `--postpone-on-metered-connection` | From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0. Postpones a scheduled run while the internet connection is metered, and runs it once when the connection is no longer metered. The connection is checked when the backup is due and then every minute. A backup to a local folder is not postponed, and if the operating system does not tell whether the connection is metered, the backup runs as normal. See [Metered connections](#metered-connections). |
+| `--postpone-while-offline` | From canary 2.4.2.100 (2026-12-12) and beta 2.4.2.1. Postpones a scheduled run while the computer has no network connection, such as in a standby that turns the network off, and runs it once when the computer is connected again. The connection is checked when the backup is due and then every minute. A connection that only reaches the local network counts as a connection. A backup to a local folder is not postponed. With `--postpone-on-metered-connection` also set, a computer that comes back online on a metered connection keeps waiting. |
 | `--postpone-until-destination-connected` | From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0. Postpones a scheduled run when the local folder the backup writes to is not available, such as when its drive is not connected, instead of letting the run fail. The run starts once when the folder becomes available; the folder is checked every 30 seconds. Only for a destination that is a local folder. |
 | `--run-when-destination-connected` | From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0. Runs the backup each time the local folder it writes to becomes available, such as when its drive is connected. See [Running a backup when its drive is connected](#running-a-backup-when-its-drive-is-connected). |
+| `--notify-before-scheduled-run` | From canary 2.4.2.100 (2026-12-12) and beta 2.4.2.1. Shows a notification this amount of time before a scheduled run starts, such as `15m`. See [Notification before a scheduled run](#notification-before-a-scheduled-run). |
 
 A postponed run uses the settings the backup has when it runs. It is dropped if the backup is disabled, deleted, or loses its schedule while it waits. The postponement is written to the log, and no notification is shown.
 
@@ -88,6 +90,12 @@ A postponed run uses the settings the backup has when it runs. It is dropped if 
 * On Windows, a connection set as metered, a roaming connection, or a connection over its data limit is metered. This needs Windows 10 version 2004 or later; on older versions the backup runs as normal.
 * On Linux, the connection is metered when NetworkManager reports it as metered, including when it guesses so. Without NetworkManager, the state is not known and the backup runs.
 * On macOS, a cellular connection, a Personal Hotspot, or a Wi-Fi network in Low Data Mode is metered.
+
+### Notification before a scheduled run
+
+With `--notify-before-scheduled-run=15m`, a notification with the name of the backup and its start time is shown 15 minutes before each scheduled run, so the computer can be kept on or the drive connected. It is shown in the user interface and by the [TrayIcon](../../duplicati-programs/trayicon.md).
+
+Each run is announced once, and the notification replaces the one for the previous run of the same backup. A run that is already due when the server starts or the schedule is saved is not announced. The notification follows the schedule only, so a run that is announced can still be skipped or postponed by the other options.
 
 ## Running a backup when its drive is connected
 
@@ -121,6 +129,28 @@ Write one or more windows separated by `;`, each as `[days] HH:mm-HH:mm=size`:
 
 A window only lowers the limit: the lowest of `--throttle-upload` (or `--throttle-download`) and the windows that hold the current time applies. The limits are checked again every 15 seconds while a backup or restore runs, so the limit changes when a window starts or ends, and the log tells when it does. A schedule that cannot be read stops the operation before it starts, with an error that names the option.
 
+## Transfer limits for a network
+
+From canary 2.4.2.101 (2026-12-18), `--throttle-upload-networks` and `--throttle-download-networks` set the limits for the network the computer is connected to, such as a lower limit at home than at work. They are set in the same places as the schedules above.
+
+Write one or more networks separated by `;`, each as `address=size`:
+
+```
+--throttle-upload-networks="14-00-7D-01-02-03=0; *=300KB"
+```
+
+* The address is the hardware (MAC) address of the gateway of the network, which is usually the router. This works for both Wi-Fi and cable. The name of a Wi-Fi network cannot be used.
+* `*` is any network that is not listed, and also applies when the gateway is not known. Without it, such a network has no limit from this option.
+* The size is the limit per second, written as for the schedules. The size `0` is no limit.
+
+To find the address, set the option to `*=0` and run the backup on that network. The log then has a line with the address of the gateway, at the "Information" level:
+
+```
+The gateway of the network is 14-00-7D-01-02-03, and the upload limit is now unlimited
+```
+
+If the computer is connected to more than one of the listed networks, the lowest of their limits is used. The lowest of this limit, `--throttle-upload` (or `--throttle-download`) and the schedules applies, so a network with the size `0` is still limited by the others. The network is checked every 15 seconds while a backup or restore runs. A value that cannot be read stops the operation before it starts, with an error that names the option.
+
 ## Pausing the server at set times
 
 From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, the server can be paused at set times with the server option `--pause-schedule`, written as the windows above but without sizes:
@@ -132,3 +162,11 @@ From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, the server can be paused at
 When a window starts, the server pauses until the window ends, as a pause from the menu: no new task starts, and a task that is running is paused, but the uploads and downloads it has started are not. Resuming the server inside a window keeps it running until the next window starts, and a pause that lasts longer than the window is kept. The windows use the [time zone of the server](../../duplicati-programs/server.md#timezone), and are checked every 30 seconds.
 
 The schedule is stored in the server settings, so it is kept when the server is started again without the option. Start the server with an empty value, `--pause-schedule=`, to remove it. There is no field for it in the user interface yet.
+
+## Pausing the server on a metered connection
+
+`--postpone-on-metered-connection` only holds back a backup that has not started. From canary 2.4.2.101 (2026-12-18), the server option `--pause-on-metered-connection` also pauses a backup that is running. When the connection becomes metered, the server pauses, and the uploads and downloads it has started are paused too. When the connection is no longer metered, the server resumes. The connection is checked every 30 seconds, and what counts as metered is described in [Metered connections](#metered-connections).
+
+The whole server is paused, so backups to local folders wait too. Resuming the server while the connection is metered keeps it running until the connection becomes metered again. A server that was already paused is not resumed by this option. If the operating system does not tell whether the connection is metered, the server stays as it is.
+
+The option is stored in the server settings, so it is kept when the server is started again without it. Start the server with `--pause-on-metered-connection=false` to turn it off.
