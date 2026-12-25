@@ -216,7 +216,11 @@ The server database stores the path of the local database for each backup. Backu
 
 For each backup, open "Database" from the backup's menu and look at the path under "Placement". If it points to the old data folder, change it to the same file name in the new data folder and click "Save". Do not use "Move existing database", as the file has already been moved.
 
-A backup with a wrong path fails with a message that the local database is missing. If the old folder was not renamed, the backup instead continues to use the database in the old folder, which is why renaming it is recommended.
+If the path is wrong, Duplicati creates a new, empty database there, and the backup fails with a message that starts with "Found ... remote files that are not recorded in local storage". From canary 2.4.2.101 (2026-12-18), the message says that the local database is empty. Correct the path as described above, and run the backup again. If the old folder was not renamed, the backup instead continues to use the database in the old folder, which is why renaming it is recommended.
+
+{% hint style="warning" %}
+Do not use "Repair" or change the destination to a new folder to get past this message. Repair does not correct the path, and can delete remote files that the database does not know. With a new folder, the backup starts over without the existing versions.
+{% endhint %}
 
 ### Things that change with the account
 
