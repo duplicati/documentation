@@ -77,7 +77,7 @@ duplicati-recovery-tool recompress zip <backend url> <working folder> \
 3. If `--reencrypt` is supplied, again reencrypts using **same passphrase** (needs to be decrypted for compression type change).  If the `--new-passphrase` option is present, encryption happens using the new passphrase instead (needs to be decrypted for compression type change) `Duplicati.CommandLine.RecoveryTool.exe recompress <targetcompression> <remoteurl> <localfolder> --reencrypt --passphrase="OLD_passphrase" --new-passphrase="NEW_passphrase"`. Files that are not encrypted are not encrypted by `--reencrypt`.
 4. If `--reupload` is supplied, each recompressed file is uploaded back to remote storage, and then the original file is deleted (it is recommended to take at least temporary copy of remote storage before enabling this switch)
 
-**Warning**: If `--new-passphrase` is supplied, do not use '--reupload' but proceed with manual upload to the remote URL.
+**Warning**: If `--new-passphrase` is supplied, do not use `--reupload`, as it replaces the files one by one, and a run that stops halfway leaves files with different passphrases. Upload the files to a new folder instead, as described in [Changing the encryption passphrase](../../using-tools/changing-the-encryption-passphrase.md).
 
 **Warning**: If `--reupload` is supplied it is advisable to specify `--reencrypt` otherwise the files will be uploaded unencrypted!
 

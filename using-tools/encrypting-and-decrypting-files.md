@@ -36,3 +36,4 @@ If you need to switch from GPG to AES, or vice-versa, you can use the [Recovery 
 
 If you use this method, make sure to [recreate the local database](recovering-from-failure.md).
 
+To change the passphrase of a backup, see [Changing the encryption passphrase](changing-the-encryption-passphrase.md).
