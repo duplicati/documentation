@@ -8,7 +8,21 @@ description: >-
 
 Each backup in Duplicati can have its own schedule, as described in [Set up a backup in the UI](../../getting-started/set-up-a-backup-in-the-ui.md#id-4.-schedule). From Duplicati 2.4.1.103, backups can also be started after each other, all backups can be started at once with an action for when they are done, and a few options control what happens with scheduled runs that are late, too close together, or skipped on battery power. From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, a backup can also wait for its drive or for a connection that is not metered, run when its drive is connected, and transfer less at times of the day, and the server can be paused at set times.
 
-All backups on a server share one queue, and only one task runs at a time. A backup that is started while another task runs waits in the queue until the earlier tasks are done. From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, a restore goes before the backups and other tasks that are waiting, after the restores that were queued before it, so a restore does not wait for a long line of backups. The task that is running is not stopped.
+All backups on a server share one queue. By default only one task runs at a time, and a backup that is started while another task runs waits in the queue until the earlier tasks are done. From canary 2.4.1.104 (2026-12-05) and beta 2.4.2.0, a restore goes before the backups and other tasks that are waiting, after the restores that were queued before it, so a restore does not wait for a long line of backups. The task that is running is not stopped. The server can also be set to [run several tasks at the same time](#running-several-tasks-at-the-same-time).
+
+## Running several tasks at the same time
+
+From canary 2.4.2.101 (2026-12-18), the server can run more than one task from the queue at the same time. Set the number on the "Settings" page under "Tasks that run at the same time". It is stored in the `max-concurrent-tasks` server setting, and the default is 1, which runs one task at a time as before. A larger number lets backups that do not depend on each other finish sooner, for example backups to different destinations, at the cost of more load on the computer, the disks and the network.
+
+The queue still decides which task starts next. When a place is free, the first task in the queue that can run is started:
+
+* Two tasks for the same backup never run at the same time, and neither do two tasks that use the same local database. A later task for another backup can start before them.
+* A task that does not belong to a backup and does not use a local database runs alone, and the tasks after it wait until it is done.
+* A backup that runs after another backup is queued when that backup finishes, as before, so it never runs at the same time as the backup it follows.
+
+The upload and download limits set for the server apply to each running task on its own, so tasks that run at the same time can together use more than the limit. A limit set on a single backup still applies to that backup, and the lower of the two is used.
+
+Pausing the server pauses every running task, and no new task is started until the server resumes.
 
 ## Running a backup after another backup
 
