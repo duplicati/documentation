@@ -150,6 +150,28 @@ If we append a rule:
 
 Even if this rule is last, it will exclude the entire folder. Since the folder is excluded, the match on the include rule is never evaluated. This cut-off at the folder level makes it possible to fully avoid processing subfolders, which could otherwise be time consuming.
 
+## Testing filters
+
+The [command line](../../duplicati-programs/command-line-interface-cli.md) can show what a set of filters does, without making a backup. Give the `test-filters` command the source folders and the same filters as the backup:
+
+```
+duplicati-cli test-filters /home/user --exclude="*.docx"
+```
+
+On Windows, the command is `Duplicati.CommandLine.exe`. The output lists each file and folder with the filter that included or excluded it, and ends with the number of files a backup would take and their total size.
+
+From canary 2.4.2.100 (2026-12-12) and beta 2.4.2.1, the output also lists the ten file types that take the most space, so large files that should be left out stand out:
+
+```
+Matched 4 files (4.77 MiB)
+Largest file types:
+  .etl           2 files (4.77 MiB)
+  .txt           1 files (900 bytes)
+  (no extension) 1 files (3 bytes)
+```
+
+Upper and lower case extensions are counted together. Files left out by the filters, or by `--skip-files-larger-than`, `--skip-files-smaller-than` and the [modification time options](#skipping-files-by-modification-time), are not counted.
+
 ## Other ways to leave out files
 
 Besides filters, these options leave files out of a backup. They can be added as advanced options to a backup in the UI, or given on the command line.
