@@ -52,6 +52,12 @@ Since Duplicati will now run as a service and the TrayIcon will run in your user
 
 ### 2. Decrypt the database
 
+If the service is already installed, for example because you selected it when you upgraded, stop it first from an elevated command prompt. It uses port 8200, and the Server in this step would otherwise stop with the error "address already in use":
+
+```
+sc stop Duplicati
+```
+
 Right-click the TrayIcon and choose "Quit", so Duplicati is no longer running. Then start the Server from a regular (not elevated) command prompt, as the same user:
 
 {% code overflow="wrap" %}
@@ -66,11 +72,11 @@ Wait until the server has started, then press Ctrl+C to stop it again. The datab
 
 ### 3. Install the service
 
-If the service is not installed yet, install it as described in [Run Duplicati as a Windows Service](run-duplicati-as-a-windows-service.md). The service starts automatically and creates a new, empty data folder in `C:\ProgramData\Duplicati`.
+If the service is not installed yet, install it as described in [Run Duplicati as a Windows Service](run-duplicati-as-a-windows-service.md). The service starts automatically and creates a new, empty data folder in `C:\ProgramData\Duplicati`. If you stopped the service in step 2, leave it stopped and go on to the next step.
 
 ### 4. Stop the service and move the data folder
 
-Stop the service from an elevated command prompt:
+Stop the service from an elevated command prompt, unless you stopped it in step 2:
 
 ```
 sc stop Duplicati
@@ -210,7 +216,11 @@ The server database stores the path of the local database for each backup. Backu
 
 For each backup, open "Database" from the backup's menu and look at the path under "Placement". If it points to the old data folder, change it to the same file name in the new data folder and click "Save". Do not use "Move existing database", as the file has already been moved.
 
-A backup with a wrong path fails with a message that the local database is missing. If the old folder was not renamed, the backup instead continues to use the database in the old folder, which is why renaming it is recommended.
+If the path is wrong, Duplicati creates a new, empty database there, and the backup fails with a message that starts with "Found ... remote files that are not recorded in local storage". From canary 2.4.2.101 (2026-12-18), the message says that the local database is empty. Correct the path as described above, and run the backup again. If the old folder was not renamed, the backup instead continues to use the database in the old folder, which is why renaming it is recommended.
+
+{% hint style="warning" %}
+Do not use "Repair" or change the destination to a new folder to get past this message. Repair does not correct the path, and can delete remote files that the database does not know. With a new folder, the backup starts over without the existing versions.
+{% endhint %}
 
 ### Things that change with the account
 
