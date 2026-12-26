@@ -184,3 +184,5 @@ The schedule is stored in the server settings, so it is kept when the server is 
 The whole server is paused, so backups to local folders wait too. Resuming the server while the connection is metered keeps it running until the connection becomes metered again. A server that was already paused is not resumed by this option. If the operating system does not tell whether the connection is metered, the server stays as it is.
 
 The option is stored in the server settings, so it is kept when the server is started again without it. Start the server with `--pause-on-metered-connection=false` to turn it off.
+
+From canary 2.4.2.102 (2026-12-26), it can also be turned on and off in the user interface: open "Settings" and use "Pause on metered connections". The change takes effect without restarting the server.
