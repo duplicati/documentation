@@ -41,6 +41,7 @@ See duplicati-cli help <topic> for more information.
   search-files
   Repair: repair, affected, list-broken-files, purge-broken-files
   Locking: set-locks, read-lock-info
+  Versions: set-version-label, list-failed-paths
   Debug: debug, logging, create-report, test-filters, system-info, send-mail
   Targets: aliyunoss, azure, b2, box, duplicati, dropbox, ftp, aftp, file,
   gcs, googledrive, e2, jottacloud, mega, msgroup, onedrivev2, openstack,
@@ -207,6 +208,25 @@ In the old user interface, the restore page has the check box "Only show the fil
 As with backup and restore, the `--include` and `--exclude` filters can be added to assist in narrowing down the search output.
 
 A related operation is the "compare" command, which will show a summary of differences between two versions.
+
+## List failed paths
+
+From canary 2.4.2.102 (2026-12-26), each version records the source files and folders that the backup could not read. The `list` and `list-filesets` commands show the number of them after the version, such as `, 1 skipped`. To see which files they are, use the list-failed-paths command:
+
+```
+duplicati-cli list-failed-paths <remote url> [<version>] <options>
+```
+
+Without a version, the newest one is listed. The output shows each path with the reason:
+
+```
+Paths the backup of version 0 (12/27/2026 9:00:00 AM) failed on:
+skipped	C:\Users\jane\Documents\report.docx (FileLocked)
+```
+
+A path marked `skipped` is not in the version, so restore it from an older version. A path marked `in version` is in the version, but the backup had a problem with it, such as metadata that could not be read.
+
+The command needs the local database. The paths are also stored with each version at the destination, so if the database is lost, recreate it with [repair](#repair) first. The paths are not recorded in versions made by an older release, or when a backup failed on more than 100,000 paths, and the command then says so.
 
 ## Handling exceptional situations
 
