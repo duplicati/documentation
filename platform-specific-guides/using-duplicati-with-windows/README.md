@@ -21,7 +21,7 @@ Finally you need to locate information on what CPU architecture you are using:
 * Arm64: 64bit ARM based CPU. Some laptops, tablets and servers use it.
 * x86: 32bit Intel or AMD based CPU. Note that Windows 10 was the last version to support 32 bit processors.
 
-If you are in doubt, you can try the x64 version, or use [Microsofts guide for determining the CPU](https://support.microsoft.com/en-us/windows/32-bit-and-64-bit-windows-frequently-asked-questions-c6ca9541-8dce-4d48-0415-94a3faa2e13d).
+If you are in doubt, you can try the x64 version, or use [Microsoft's guide for determining the CPU](https://support.microsoft.com/en-us/windows/32-bit-and-64-bit-windows-frequently-asked-questions-c6ca9541-8dce-4d48-0415-94a3faa2e13d).
 
 ## Installing the package
 

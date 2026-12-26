@@ -197,7 +197,7 @@ If the proxy serves Duplicati below a path, such as `/duplicati/`, have it set t
 
 If your proxy setup already authenticates the user and you prefer not having to use another password to access Duplicati, you can configure the proxy to forward a preconfigured authentication header.
 
-It is not possible to disable authentication for Duplicati, as that would make it possible to accidentially expose the server without access control. To avoid being asked for a password on each accss, you need to generate a random token that you can pass from the nginx server to Duplicati that serves as authentication and grants access to Duplicati.
+It is not possible to disable authentication for Duplicati, as that would make it possible to accidentally expose the server without access control. To avoid being asked for a password on each access, you need to generate a random token that you can pass from the nginx server to Duplicati that serves as authentication and grants access to Duplicati.
 
 {% hint style="danger" %}
 This setup bypasses the Duplicati authentication so make sure your authentication system is sufficiently secure before deploying it.

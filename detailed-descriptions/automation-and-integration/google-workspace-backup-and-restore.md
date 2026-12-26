@@ -136,7 +136,7 @@ Changing either option on an existing backup changes the path of every item of e
 | Google Calendar | ✅      | ✅       | Events, calendars, ACLs                             |
 | Google Contacts | ✅      | ✅       | Contact information and groups                      |
 | Google Tasks    | ✅      | ✅       | Task lists and individual tasks                     |
-| Google Keep     | ✅      | ✅       | Notes and attachments (limited attachement restore) |
+| Google Keep     | ✅      | ✅       | Notes and attachments (limited attachment restore) |
 | Google Chat     | ✅      | ⚠️      | Spaces and messages (limited restore)               |
 
 ### Backup and restore details by type
