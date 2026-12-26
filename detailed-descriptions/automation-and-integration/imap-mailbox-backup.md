@@ -7,7 +7,7 @@ description: This page describes how to back up the messages of an IMAP mailbox 
 Duplicati can back up the messages of a mailbox directly from the mail server with IMAP. The mailbox is added to a backup as a [remote source](../configuration-and-management/remote-sources.md). The messages are restored as `.eml` files, which most mail programs can open.
 
 {% hint style="info" %}
-IMAP mailbox backup is available from canary X.X.X.X, and is set up from the command line.
+IMAP mailbox backup is available from canary 2.4.2.102 (2026-12-26).
 {% endhint %}
 
 For Microsoft 365 and Google Workspace, there are also separate sources that cover more than mail. See [Microsoft 365 backup and restore](office-365-backup-and-restore.md) and [Google Workspace backup and restore](google-workspace-backup-and-restore.md).
@@ -40,6 +40,20 @@ The source signs in with a username and a password. Mail providers often do not 
 
 ## Back up a mailbox
 
+### In the user interface
+
+On the "Source Data" step of the backup, click "Add remote path" and pick "IMAP mailbox". Fill in these fields:
+
+* **Server**: the name of the mail server, such as `imap.example.com`.
+* **Port**: leave it empty to use port 993 with SSL, and port 143 without it.
+* **Mail folder**: leave it empty for the whole mailbox, or enter a folder to back up only that folder and the folders below it, see [Choose the folders](#choose-the-folders).
+* **Use SSL**: on by default. Keep it on if the server supports it, which nearly all do.
+* **Username** and **Password**: see [Sign in to the mailbox](#sign-in-to-the-mailbox).
+
+Test the connection, and then click "Use remote source". The mailbox is shown in the source tree like a folder.
+
+### On the command line
+
 On the command line, the mailbox is given as a remote source path in the format `@<mount point>|<url>`:
 
 ```sh
@@ -63,7 +77,7 @@ duplicati-source-tool list "imap://mail.example.com/?use-ssl=true&auth-username=
 
 ### Choose the folders
 
-To back up a single folder and the folders below it, add it as the path of the URL. Separate the levels with `/`, and use the same upper and lower case letters as the server:
+To back up a single folder and the folders below it, enter it as the mail folder in the user interface, or add it as the path of the URL. Separate the levels with `/`, and use the same upper and lower case letters as the server:
 
 ```
 imap://mail.example.com/Archive/2025?use-ssl=true&auth-username=...

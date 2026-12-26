@@ -44,7 +44,7 @@ When a backup is edited, a WebDAV URL with `/remote.php/dav/files/` in it is sho
 
 ## Using WebDAV as a remote source
 
-From canary X.X.X.X, the files on a WebDAV server can be included in a backup as a [remote source](../../detailed-descriptions/configuration-and-management/remote-sources.md). All files in the folder and its sub-folders are included.
+From canary 2.4.2.102 (2026-12-26), the files on a WebDAV server can be included in a backup as a [remote source](../../detailed-descriptions/configuration-and-management/remote-sources.md). All files in the folder and its sub-folders are included.
 
 In the user interface, click "Add remote path" on the "Source Data" step and pick "WebDAV". For files on a Nextcloud or ownCloud server, pick "Nextcloud / ownCloud" instead and enter only the folder. The path to the files of the user is added for you.
 
