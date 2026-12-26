@@ -62,6 +62,14 @@ From canary 2.4.1.103 and stable 2.4.1.1, the version list shows the number of f
 
 To find a file without browsing the folders, enter part of its name in the search field and click "Search". By default, only the selected version is searched. Check "Search all versions" to search every version of the backup at once; each match is then listed with the version and time it is found in, which helps you find the version to restore from when you do not know when a file was changed or deleted.
 
+### Versions with skipped files
+
+A file that cannot be read during a backup, for example because another program has locked it, is left out of that version, and the backup completes with a warning. From canary 2.4.2.102 (2026-12-26), each version records this. The version list then shows the number of files and folders that were left out, such as "(3 skipped)", and a message below the list explains it for the selected version. An older version may still have the files, so select one of those to restore them.
+
+A second message tells when the backup had problems with files or folders that are in the version, such as metadata that could not be read.
+
+The numbers are stored with the backup, so they are also shown for a direct restore on another machine. Versions made by an older release do not have them. To see which files were left out, use [list-failed-paths in the command line interface](../duplicati-programs/command-line-interface-cli.md#list-failed-paths).
+
 ## Choosing restore options
 
 When restoring there are a few options that control how the files are restored.
