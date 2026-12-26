@@ -32,7 +32,7 @@ Finally you need to locate information on what CPU architecture you are using:
 
 ## Installing the package
 
-Once you have decided the on (type, distro, cpu) combination you are ready to download the package. The full list of packages can be obtained via the main [download page](https://duplicati.com/download), and then clicking "Other versions". Refer to the [installation page](../../getting-started/installation.md) for details on how to install the packages, or simply use the package manager in your system.
+Once you have decided on the (type, distro, cpu) combination you are ready to download the package. The full list of packages can be obtained via the main [download page](https://duplicati.com/download), and then clicking "Other versions". Refer to the [installation page](../../getting-started/installation.md) for details on how to install the packages, or simply use the package manager in your system.
 
 ## Using the TrayIcon
 

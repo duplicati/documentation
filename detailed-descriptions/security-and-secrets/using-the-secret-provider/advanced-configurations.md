@@ -22,7 +22,7 @@ No expansion is done on environment variables, so the entire provider string is 
 
 ## How to protect against secret provider outages
 
-If you run an operation and the secret provider is unavailable when the secrets are requested, the operation will fail. For most uses the occurence of an outage is so rare that this situation is acceptable.
+If you run an operation and the secret provider is unavailable when the secrets are requested, the operation will fail. For most uses the occurrence of an outage is so rare that this situation is acceptable.
 
 However, for some uses it is important that the backups keep running, even in the face out outages. To handle this need, Duplicati supports an optional cache strategy:
 
@@ -38,6 +38,6 @@ The `InMemory` setting is the least intrusive version as it only stores the secr
 
 Finally, the `Persistent` option will write secrets to disk, so it can handle situations where the provider is unavailable during startup, or where a shared provider does not work.&#x20;
 
-As the purpose of the secret provider is to prevent the secrets from being written to disk, the secrets are written to disk using a passhprase derived from the secret provider url. If the secret provider url does not contain a strong secret already, it is possible to add any parameter to the url to increase the strength of the key.
+As the purpose of the secret provider is to prevent the secrets from being written to disk, the secrets are written to disk using a passphrase derived from the secret provider url. If the secret provider url does not contain a strong secret already, it is possible to add any parameter to the url to increase the strength of the key.
 
 If the secret provider url changes, it is no longer possible to retrieve the cached values, and the next run will fail if the provider is unavailable, but will otherwise write a new encrypted cache file to disk.

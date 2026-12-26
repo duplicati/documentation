@@ -51,7 +51,7 @@ When invoked as a regular user, it will use the same folder, `~/Library/Applicat
 
 With the [Agent](../../duplicati-programs/agent.md) there is a minimal setup required, which is to register the machine with the Duplicati Console. When installing the Agent package, it will automatically register the Duplicati agent with a `launchAgent` that starts Duplicati in an Agent mode.
 
-If the Agent is not registered with the Console, it will open the default browser and ask to be registered. Once registered, it will run in the background and be avilable on the Duplicati Console for management.
+If the Agent is not registered with the Console, it will open the default browser and ask to be registered. Once registered, it will run in the background and be available on the Duplicati Console for management.
 
 If you have a [pre-authenticated link](../../duplicati-programs/agent.md#registering-the-machine) for registering the machine, you can place a file in the installation folder (or [data folder](../database-and-storage/the-server-database.md)) with content similar to:
 

@@ -51,7 +51,7 @@ export AWS_SECRET_ACCESS_KEY=<key>
 
 The `secrets` values name the vaults to use (called "Secret Name" in the AWS Console). When more than one value is supplied, the vaults are tried in order and stops once all secrets are resolved. This means that if the same secret key is found in two vaults, the value will be used from the first vault examined.
 
-Instead of suppling the region the entire service point url can also be provided via `&service-url=`.
+Instead of supplying the region the entire service point url can also be provided via `&service-url=`.
 
 By default, the key lookup is done case-insensitive but can be toggled case-sensitive with the option `&case-sensitive=true`.
 
@@ -65,7 +65,7 @@ The secrets in AWS should be key/value and can contain multiple values. Setting 
 
 ## Google Cloud Secret Manager
 
-The secret provider for [Google Cloud Secret Manager](https://cloud.google.com/security/products/secret-manager?hl=en) relies on the [Google Cloud SDK](https://cloud.google.com/sdk?hl=en) to handle the authentication. Follow [the steps to get the environment authenticated](https://cloud.google.com/sdk/gcloud/reference/auth/login) with Google. After the athentication is complete, the configuration is:
+The secret provider for [Google Cloud Secret Manager](https://cloud.google.com/security/products/secret-manager?hl=en) relies on the [Google Cloud SDK](https://cloud.google.com/sdk?hl=en) to handle the authentication. Follow [the steps to get the environment authenticated](https://cloud.google.com/sdk/gcloud/reference/auth/login) with Google. After the authentication is complete, the configuration is:
 
 ```
 --secret-provider=gcsm://?project-id=<projectid>
@@ -105,7 +105,7 @@ Instead of supplying the name of the keyvault, the full vault url can be supplie
 
 ### Manually authenticating
 
-Instead of relying on the autmated login handling, it is possible to authenticate with either a client credential, or a username/password pair.
+Instead of relying on the automated login handling, it is possible to authenticate with either a client credential, or a username/password pair.
 
 For authenticating with client credentials, use:
 
@@ -146,7 +146,7 @@ Create a new client secret, and make sure you copy the secret as it will not be 
 
 Event with all the information ,you still need to grant permissions for the app/client to access the key vault: Key Vault → Access control (IAM) → Add role assignment.
 
-If you need read-only access, use the role `Key Vault Secrets User` and if you need read/write acces, use the role `Key Vault Secrets Officer`. On the member page, add the app/client.
+If you need read-only access, use the role `Key Vault Secrets User` and if you need read/write access, use the role `Key Vault Secrets Officer`. On the member page, add the app/client.
 
 Now you have all the details to connect to the vault, add them as shown above, and make sure to url-encode the values, particularly the secret as it may contain characters that are not url-safe. You need to encode: `keyvault-name`, `tenant-id`, `client-id`, and `client-secret`.
 

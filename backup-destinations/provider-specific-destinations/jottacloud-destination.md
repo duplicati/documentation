@@ -23,7 +23,7 @@ To use Jottacloud you must first obtain an `AuthID` by using a Duplicati service
 
 ## Device and mount point
 
-Within Jottacloud, each machine registered is a device that can be used for storage, and within each device you an choose the mount point. By default, Duplicati will use the special device `Jotta` and the mount point `Archive`.&#x20;
+Within Jottacloud, each machine registered is a device that can be used for storage, and within each device you can choose the mount point. By default, Duplicati will use the special device `Jotta` and the mount point `Archive`.&#x20;
 
 If you need to store data on another device, you can use the options `--jottacloud-device` and `--jottacloud-mountpoint` to set the device and mount point. If you only set the device, the mount point will be set to `Duplicati`.
 

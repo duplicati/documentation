@@ -61,7 +61,7 @@ Duplicati.WindowsService.exe UNINSTALL-AGENT [arguments ...]
 ### Manage TLS (https) certificates
 
 {% hint style="info" %}
-Avaliable from Duplicati 2.4
+Available from Duplicati 2.4
 {% endhint %}
 
 The [ConfigureTool](command-line-interface-cli-1/configuretool.md) can be used to install TLS certificates such that Duplicati will use https for the webservice part. But using ConfigureTool with a service can be a bit difficult because it needs to run in the service context and Windows does not provide simple tools for doing this. To remedy this, the `WindowsService.exe` can also be used to create and install the certificates:

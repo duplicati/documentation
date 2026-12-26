@@ -228,12 +228,12 @@ Operation Delete with file duplicati-b69a2a32a50bb4c6d8780389efdbf7442.dblock.zi
 Some information from the messages above:
 
 * `duplicati-b5f8cd40e22a54b5b988689370b8cde34.dblock.zip.aes` is corrupted and marked for deletion.
-* Files that cannot be restored are deleted from all backup versions that contain these files (17 total). Note that this are not 17 unique source files, one file is usually included in multiple backup versions.
+* Files that cannot be restored are deleted from all backup versions that contain these files (17 total). Note that these are not 17 unique source files, one file is usually included in multiple backup versions.
 * New, consistent backup files are generated and uploaded to the backend.
 
 ## Recovering by using the Duplicati Recovery tool
 
-The Duplicati Recovery tool allows to perform actions manually that are normally done automatically when running backup or restore operations. A normal restore consists of the following operatrions:
+The Duplicati Recovery tool allows to perform actions manually that are normally done automatically when running backup or restore operations. A normal restore consists of the following operations:
 
 * Duplicati determines which remote files are needed to restore the specified files.
 * Duplicati downloads the first required remote file.

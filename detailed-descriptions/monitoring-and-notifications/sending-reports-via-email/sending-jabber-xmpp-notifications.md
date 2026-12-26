@@ -6,7 +6,7 @@ description: Describes the how to configure sending notifications via Jabber/XMP
 
 One of the supported notification methods in Duplicati is the open-source [XMPP protocol](https://en.wikipedia.org/wiki/XMPP), supported by a variety of projects, including commercial enterprise offerings.&#x20;
 
-To send a notification via XMPP you need to supply one or more recipientes, an XMPP username and a password.&#x20;
+To send a notification via XMPP you need to supply one or more recipients, an XMPP username and a password.&#x20;
 
 In the UI you can configure these mandatory values as well as the optional values.
 

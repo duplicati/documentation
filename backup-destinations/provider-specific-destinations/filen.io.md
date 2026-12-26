@@ -12,7 +12,7 @@ Duplicati supports using [Filen.io](https://filen.io) as the storage destination
 
 To configure the destination for Filen.io, choose a unique path for the backup, and then provide the username and password to authenticate.&#x20;
 
-If you press the "Authenticate now" button, Duplicati will autenticate you with Filen and extract an API key that can be used for further communication. If your account is using 2FA, you must enter the code before pressing "Authenticate now".&#x20;
+If you press the "Authenticate now" button, Duplicati will authenticate you with Filen and extract an API key that can be used for further communication. If your account is using 2FA, you must enter the code before pressing "Authenticate now".&#x20;
 
 The API key is stored in the advanced option `--api-key`. Once you have obtained an API key from Filen, the 2FA code is no longer required.
 
