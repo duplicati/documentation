@@ -18,6 +18,26 @@ A typical value for the block size is between 100KiB for backups less than 3 GiB
 
 Importantly, since the block size is fixed, it is not possible to change it after running the initial backup. This is because there is no way to compare blocks of different sizes, so it would essentially be a new backup if the size was changed.
 
+### Virtual machine disks and disk images
+
+A virtual machine disk or a disk image is one large file that is changed in place: data is overwritten where it is, and nothing is inserted in the middle. The blocks that have not changed are found again in the next backup and are not uploaded.
+
+Each place that has changed costs a whole block, however small the change is. A running virtual machine writes to many places on its disk, so the upload can be much larger than the data that has changed. As an example, these uploads were measured with a 512 MiB file:
+
+| Changes since the last backup            | Block size | Uploaded |
+| ---------------------------------------- | ---------- | -------- |
+| Only the timestamp                       | 1 MiB      | 3 KiB    |
+| 20 writes of 4 KiB                       | 1 MiB      | 20 MiB   |
+| 2,000 writes of 4 KiB (7.8 MiB in total) | 1 MiB      | 506 MiB  |
+| 2,000 writes of 4 KiB (7.8 MiB in total) | 100 KiB    | 163 MiB  |
+
+When the timestamp or the size of the file has changed, the whole file is read to find the changed blocks. The backup of a large disk file therefore takes time, even when little is uploaded.
+
+If the uploads are too large, there are two ways to reduce them:
+
+* Make a separate backup for the disk files with a smaller block size, such as `--blocksize=100KB`. This increases the number of blocks to keep track of, as described above, and the block size must be set before the first backup.
+* Run Duplicati inside the virtual machine and back up the files there, instead of the disk file.
+
 ## Remote volume size
 
 The remote volume size defines what size files are restored on the remote destination. When changing the remote volume size, it directly affects the number of files stored on the remote destination. Ignoring deduplication and compression, you can roughly estimate the number of files by dividing the source size with the remote volume size.
