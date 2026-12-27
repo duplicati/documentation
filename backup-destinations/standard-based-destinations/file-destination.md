@@ -110,4 +110,4 @@ On Windows, the shares can be authenticated with a username and password (not wi
 
 To use authentication, provide the `--auth-username` and `--auth-password`arguments to the query. Since the authentication in Windows is tied to the current user context, it is possible that the share is already mounted with different credentials, that may not have the correct permissions.
 
-To guard against this, it is possible to drop the current authentication and re-authenticate prior to acessing the share. This can be done by adding the `--force-smb-authentication` option.
+To guard against this, it is possible to drop the current authentication and re-authenticate prior to accessing the share. This can be done by adding the `--force-smb-authentication` option.

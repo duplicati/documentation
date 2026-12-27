@@ -24,7 +24,7 @@ In terms of installation type there are two types offered for Windows: MSI and Z
 
 ## Linux
 
-It is common to have Linux installations that do not have any desktop components, meaning they are purely servers with no display attached. Since these setups do not have any destop packages installed, installing the GUI package on such a system would require installing a large set of desktop-related packages. For this reason, the Linux packages are available as [GUI](../duplicati-programs/trayicon.md), [CLI](../duplicati-programs/command-line-interface-cli-1/), and [Agent](../duplicati-programs/agent.md) forms.
+It is common to have Linux installations that do not have any desktop components, meaning they are purely servers with no display attached. Since these setups do not have any desktop packages installed, installing the GUI package on such a system would require installing a large set of desktop-related packages. For this reason, the Linux packages are available as [GUI](../duplicati-programs/trayicon.md), [CLI](../duplicati-programs/command-line-interface-cli-1/), and [Agent](../duplicati-programs/agent.md) forms.
 
 The **GUI** package has the most dependencies as it requires a desktop environment. This package also includes all the [commandline components](../duplicati-programs/command-line-interface-cli-1/) together with the [TrayIcon](../duplicati-programs/trayicon.md) application that is shown in the system menu or activity area.
 

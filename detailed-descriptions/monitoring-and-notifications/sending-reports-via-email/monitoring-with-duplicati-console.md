@@ -1,5 +1,5 @@
 ---
-description: This page describes how to set up monitoring with Duplicati consoel
+description: This page describes how to set up monitoring with Duplicati console
 ---
 
 # Monitoring with Duplicati Console

@@ -57,7 +57,7 @@ If the backup was created with the [store-task-config](import-and-export-backup-
 Duplicati can automatically store backup configurations together with the backup data. This makes it easier to recreate a backup job when restoring on a new machine or after losing the local Duplicati database.
 
 {% hint style="info" %}
-Avaliable from Duplicati 2.4
+Available from Duplicati 2.4
 {% endhint %}
 
 The behavior is controlled by the `--store-task-config` advanced option, which supports the following modes:

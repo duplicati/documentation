@@ -25,7 +25,7 @@ To create a full-disk backup, [set up a backup following the regular steps](../.
 
 Selecting the disk itself backs up the entire disk, including the partition table and all partitions. Selecting a single partition backs up only that partition, which is functionally the same as selecting the full disk and filtering out the unwanted partitions, but more intuitive when only one partition is needed.
 
-Once a disk has been adedd, it will show up in the source tree, where you can expand it to see available partitions:
+Once a disk has been added, it will show up in the source tree, where you can expand it to see available partitions:
 
 <figure><picture><source srcset="../../.gitbook/assets/Screenshot 2026-08-22 at 08.12.40.png" media="(prefers-color-scheme: dark)"><img src="../../.gitbook/assets/Screenshot 2026-08-22 at 08.12.48.png" alt=""></picture><figcaption><p>Selecting a disk or partition as the backup source</p></figcaption></figure>
 

@@ -6,7 +6,7 @@ description: This page describes the template system used to format text message
 
 The template system used in Duplicati is quite simple, as it will essentially expand Windows-style environment placeholders, `%EXAMPLE%`, into values.  The same replace logic works for both the subject line (if applicable) and the message body.
 
-**Note**: The description here only covers the text-based output (such as emails, etc). The t[emplate system for JSON](custom-message-content.md#json-output) is a bit different.
+**Note**: The description here only covers the text-based output (such as emails, etc). The [template system for JSON](custom-message-content.md#json-output) is a bit different.
 
 Duplicati has defaults for the body and subject line, but you can specify a custom string here. For convenience, the string can also be a path to a file on the machine, which contains the template.
 

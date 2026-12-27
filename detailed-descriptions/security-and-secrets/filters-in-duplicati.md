@@ -35,7 +35,7 @@ Duplicati supports 4 different kinds of filters: paths, globbing, regex, and pre
 
 ### Globbing expressions
 
-While it would be possible to maintain an ever growing list of paths in a filter, it can quickly become hard to manage. For cases where there is some similarity between multiple files or folder paths, it is possible to target multiple paths with a [file-globbing syntax](https://en.wikipedia.org/wiki/Glob\_\(programming\)). The wildcard character `*` matches any length of characters (including zero) and the character `?` matches a exactly one character. Unlike other glob implementations, the path separator is also matched in Duplicati filters.
+While it would be possible to maintain an ever growing list of paths in a filter, it can quickly become hard to manage. For cases where there is some similarity between multiple files or folder paths, it is possible to target multiple paths with a [file-globbing syntax](https://en.wikipedia.org/wiki/Glob\_\(programming\)). The wildcard character `*` matches any length of characters (including zero) and the character `?` matches exactly one character. Unlike other glob implementations, the path separator is also matched in Duplicati filters.
 
 An example of glob expressions:
 
