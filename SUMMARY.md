@@ -83,6 +83,7 @@
 ## Using tools
 
 * [Encrypting and decrypting files](using-tools/encrypting-and-decrypting-files.md)
+* [Changing the encryption passphrase](using-tools/changing-the-encryption-passphrase.md)
 * [Using Duplicati from the Command Line](using-tools/using-duplicati-from-the-command-line.md)
 * [Recovering from failure](using-tools/recovering-from-failure.md)
 * [Disaster recovery](using-tools/disaster-recovery.md)
