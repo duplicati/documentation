@@ -7,7 +7,7 @@ description: This page describes the destination that runs a command line tool
 Some storage services have a command line tool, but no destination in Duplicati. The command line tool destination lets Duplicati use such a tool: for each operation, Duplicati runs a command that you give in an option.
 
 {% hint style="info" %}
-The command line tool destination is new in canary VERSION (DATE).
+The command line tool destination is new in canary 2.4.2.102 (2026-12-26).
 {% endhint %}
 
 Duplicati does not bundle any tool, so the tool must be installed on the machine that runs the backup.
