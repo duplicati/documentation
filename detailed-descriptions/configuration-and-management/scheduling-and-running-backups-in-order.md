@@ -185,4 +185,4 @@ The whole server is paused, so backups to local folders wait too. Resuming the s
 
 The option is stored in the server settings, so it is kept when the server is started again without it. Start the server with `--pause-on-metered-connection=false` to turn it off.
 
-From canary 2.4.2.102 (2026-12-26), it can also be turned on and off in the user interface: open "Settings" and use "Pause on metered connections". The change takes effect without restarting the server.
+From canary 2.4.2.102 (2026-12-26) and beta 2.4.2.2, it can also be turned on and off in the user interface: open "Settings" and use "Pause on metered connections". The change takes effect without restarting the server.
