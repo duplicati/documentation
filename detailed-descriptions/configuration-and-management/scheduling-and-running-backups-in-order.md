@@ -20,7 +20,7 @@ The queue still decides which task starts next. When a place is free, the first 
 * A task that does not belong to a backup and does not use a local database runs alone, and the tasks after it wait until it is done.
 * A backup that runs after another backup is queued when that backup finishes, as before, so it never runs at the same time as the backup it follows.
 
-The upload and download limits set for the server apply to each running task on its own, so tasks that run at the same time can together use more than the limit. A limit set on a single backup still applies to that backup, and the lower of the two is used.
+From canary 2.4.2.102 (2026-12-26), the upload and download limits set for the server are shared by the running tasks, so the tasks together stay within the limit. Before that version, the limits apply to each running task on its own, so tasks that run at the same time can together use more than the limit. A limit set on a single backup still applies to that backup, and the lower of the two is used.
 
 Pausing the server pauses every running task, and no new task is started until the server resumes.
 
@@ -43,6 +43,23 @@ Some details to be aware of:
 * A backup cannot run after itself, and a setting that would form a loop, such as A after B and B after A, is refused when the backup is saved.
 * A backup that is disabled is not started by the backup it follows.
 * The setting is not kept when a backup is [exported](import-and-export-backup-configurations.md), as the backup it refers to may not exist on the server the file is imported on.
+
+## Running a group of backups on one schedule
+
+From canary 2.4.2.102 (2026-12-26) and beta 2.4.2.2, backups can be put in groups with tags, and the backups of a group can be started together. From canary 2.4.2.102 (2026-12-26), a group can also have a schedule that runs all its backups. The schedule of a group is not in beta 2.4.2.2.
+
+To put a backup in a group, edit it and add a tag under "Backup tags" in the "General" step. Type the tag and press Enter. Backups with the same tag form a group, and a backup with several tags is in each of the groups. A tag cannot start with `ID=`.
+
+On the home page, choose "Tags" next to "List" and "Details" to see the backups by group. Backups without a tag are listed outside the groups. Each group has these buttons:
+
+* **Run group** queues the backups of the group now, in the order they were created. Backups that are disabled, running or already in the queue are left out.
+* **Add schedule** is shown when the server supports schedules for groups. It sets a schedule for the group, with the same fields as the schedule of a backup. When the schedule is due, the backups of the group are queued in the order they were created. With **Edit schedule** the schedule is changed or deleted.
+
+Some details to be aware of:
+
+* A group schedule is in addition to the schedule of each backup. A backup that has its own schedule and is in a group with a schedule runs on both.
+* The backups of a group are queued in turn. If the server is set to [run several tasks at the same time](#running-several-tasks-at-the-same-time), they can run together. The schedule moves to its next time when all the runs it queued are done.
+* From canary 2.4.2.102 (2026-12-26), the old user interface has the same functions: comma-separated tags when editing a backup, and "Group by tag" on the home page.
 
 ## Starting all backups
 
@@ -110,6 +127,23 @@ A postponed run uses the settings the backup has when it runs. It is dropped if 
 With `--notify-before-scheduled-run=15m`, a notification with the name of the backup and its start time is shown 15 minutes before each scheduled run, so the computer can be kept on or the drive connected. It is shown in the user interface and by the [TrayIcon](../../duplicati-programs/trayicon.md).
 
 Each run is announced once, and the notification replaces the one for the previous run of the same backup. A run that is already due when the server starts or the schedule is saved is not announced. The notification follows the schedule only, so a run that is announced can still be skipped or postponed by the other options.
+
+## Notification when a backup has not completed for a while
+
+A backup that fails is reported, but nothing is reported when a backup just stops running, such as when the server stays paused, the schedule was removed, or a run hangs and blocks the queue. From canary 2.4.2.102 (2026-12-26), the option `--notify-when-no-backup-for` tells when the last completed run of a backup is older than the time given, such as `3D`. Set it as an advanced option on a backup, or as a global option on the "Settings" page to apply it to all backups. The time should be longer than the time between two scheduled runs.
+
+When the time has passed:
+
+* A warning is shown in the user interface and by the [TrayIcon](../../duplicati-programs/trayicon.md).
+* A report is sent by the [reports](../monitoring-and-notifications/sending-reports-via-email/README.md) that are set up for the backup (email, HTTP, Telegram and Jabber), as the report of a backup with the result `Fatal`. The filters for the result and the operation of each report apply. Scripts and metrics are not used.
+
+The message is repeated each time the same amount of time has passed, until a run completes. Nothing is reported in these cases:
+
+* After the computer was off or asleep, or the server was restarted, the backup gets an hour to run first, or the time in the option if that is shorter.
+* The backup is running, or waits for another backup that is running. A run that has taken longer than the time in the option is reported.
+* The backup is disabled.
+
+Nothing can be reported while Duplicati is not running. To be told about a machine that is off, use a service outside the machine, such as the [Duplicati Console](../monitoring-and-notifications/sending-reports-via-email/monitoring-with-duplicati-console.md).
 
 ## Running a backup when its drive is connected
 

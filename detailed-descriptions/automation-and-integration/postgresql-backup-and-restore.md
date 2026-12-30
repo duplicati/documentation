@@ -41,6 +41,7 @@ Duplicati uses the PostgreSQL client programs `pg_dump`, `pg_restore` and `psql`
 * **Linux**: `/usr/lib/postgresql/<version>/bin`, as installed by the `postgresql-client-<version>` packages from the [PostgreSQL apt repository](https://wiki.postgresql.org/wiki/Apt).
 * **macOS**: the folders of [Postgres.app](https://postgresapp.com/) and Homebrew.
 * **Windows**: the folder of the PostgreSQL installer.
+* **Docker**: From canary 2.4.2.102 (2026-12-26) and beta 2.4.2.2, the [Docker images](../platform-specific-guides/using-duplicati-from-docker.md) of the server and the agent have the client programs of the versions 14 to 19, so nothing needs to be installed. The images for 32 bit ARM only have the one version that Debian has, as PostgreSQL has no packages for it.
 
 If the programs are not found there, the search path is used. You can also point Duplicati to the folder with the advanced option `--postgresql-client-path`.
 
