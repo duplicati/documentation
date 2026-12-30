@@ -28,7 +28,7 @@ For providers that support storing secrets, the tool can also write a secret:
 duplicati-secret-tool set <provider url> <key> [value]
 ```
 
-If the value is left out, the tool asks for it twice on the console, so it does not end up in the shell history. A value given as an argument can be seen by other programs on the machine in the command line of the process. From canary 2.4.2.100 (2026-12-12), the value can also be given without the command line:
+If the value is left out, the tool asks for it twice on the console, so it does not end up in the shell history. A value given as an argument can be seen by other programs on the machine in the command line of the process. From canary 2.4.2.100 (2026-12-12) and beta 2.4.2.1, the value can also be given without the command line:
 
 * When the input is piped, the first line of the input is the value, such as `printf '%s\n' "$VALUE" | duplicati-secret-tool set <provider url> <key>`.
 * `--value-from-env=<name>` reads the value from the environment variable with that name. It cannot be combined with a value given as an argument.

@@ -26,7 +26,7 @@ Another special case is that if the source data has not changed at all, which is
 
 ## Size limit
 
-From canary 2.4.2.100 (2026-12-12), `--keep-size` deletes the oldest versions when the backup takes more space than a size you set, such as `--keep-size=500GB`. It is applied after each backup and in the `delete` command. From canary 2.4.2.101 (2026-12-18), it can be set in the Options step of a backup: turn on "Limit backup size" and enter the "Maximum backup size" (in the old UI, "Limit the size to:"). In earlier versions, set it as an advanced option. It works together with the options on this page: it is applied last, to the versions the other options keep, so it can delete more versions but never keeps one they would delete.
+From canary 2.4.2.100 (2026-12-12) and beta 2.4.2.1, `--keep-size` deletes the oldest versions when the backup takes more space than a size you set, such as `--keep-size=500GB`. It is applied after each backup and in the `delete` command. From canary 2.4.2.101 (2026-12-18) and beta 2.4.2.2, it can be set in the Options step of a backup: turn on "Limit backup size" and enter the "Maximum backup size" (in the old UI, "Limit the size to:"). In earlier versions, set it as an advanced option. It works together with the options on this page: it is applied last, to the versions the other options keep, so it can delete more versions but never keeps one they would delete.
 
 The space is estimated from the local database. Data that a newer version still uses is not counted as freed, so deleting old versions of files that rarely change frees little. The newest version is always kept, even when it alone takes more than the limit; in that case a warning is shown.
 

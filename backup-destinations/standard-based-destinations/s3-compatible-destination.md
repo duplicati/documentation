@@ -44,7 +44,7 @@ Make sure you consult the provider documentation to get the server name you need
 
 The S3 storage destination uses the [AWS S3 library](https://docs.aws.amazon.com/sdk-for-net/v3/developer-guide/csharp_s3_code_examples.html).
 
-Up to canary 2.4.1.104 (2026-12-05), beta 2.4.2.0 and stable 2.4.1.2, it could also use the [Minio library](https://min.io/docs/minio/linux/developers/dotnet/minio-dotnet.html), chosen with `--s3-client=minio`. The Minio client is removed from canary 2.4.2.100 (2026-12-12). A backup that still has `--s3-client=minio` uses the AWS library, lists the files with the ListObjectsV2 API unless `--s3-list-api-version` is set, and logs a warning that asks you to remove the option.
+Up to canary 2.4.1.104 (2026-12-05), beta 2.4.2.0 and stable 2.4.1.2, it could also use the [Minio library](https://min.io/docs/minio/linux/developers/dotnet/minio-dotnet.html), chosen with `--s3-client=minio`. The Minio client is removed from canary 2.4.2.100 (2026-12-12) and beta 2.4.2.1. A backup that still has `--s3-client=minio` uses the AWS library, lists the files with the ListObjectsV2 API unless `--s3-list-api-version` is set, and logs a warning that asks you to remove the option.
 
 ## Using non-AWS storage
 
@@ -52,7 +52,7 @@ Most providers other than AWS S3 do not accept the chunked uploads that the AWS 
 
 Other options that can help with some providers:
 
-* `--s3-disable-payload-signing` disables payload signing, which is not supported by all providers. Before canary 2.4.2.100 (2026-12-12), this only applies to the AWS client.
+* `--s3-disable-payload-signing` disables payload signing, which is not supported by all providers. Before canary 2.4.2.100 (2026-12-12) and beta 2.4.2.1, this only applies to the AWS client.
 * `--s3-authentication-region` sets the region used when signing requests. If it is not set, the region from `--s3-location-constraint` is used. This option is available from Duplicati 2.3.0.0.
 * `--s3-recursive-list` lists all objects below the folder path, including objects in subfolders. By default, only the objects directly in the folder path are listed.
 
@@ -70,7 +70,7 @@ With S3 it is also possible to set the storage class which is sometimes used to 
 
 ## List API version
 
-Duplicati lists the files in the bucket with the S3 ListObjects API. Some S3-compatible providers have problems with this API, but work with the newer ListObjectsV2 API. If listing the files fails with your provider, you can switch to ListObjectsV2 with the option `--s3-list-api-version=v2`. The possible values are `v1` and `v2`, and the default is `v1`. This option is available from Duplicati 2.4.1.0. Before canary 2.4.2.100 (2026-12-12), it only applies to the AWS client, which is the default client.
+Duplicati lists the files in the bucket with the S3 ListObjects API. Some S3-compatible providers have problems with this API, but work with the newer ListObjectsV2 API. If listing the files fails with your provider, you can switch to ListObjectsV2 with the option `--s3-list-api-version=v2`. The possible values are `v1` and `v2`, and the default is `v1`. This option is available from Duplicati 2.4.1.0. Before canary 2.4.2.100 (2026-12-12) and beta 2.4.2.1, it only applies to the AWS client, which is the default client.
 
 ## Server-side encryption
 
@@ -91,8 +91,8 @@ These options adjust how the role is assumed:
 * `--s3-assume-role-external-id` gives the external id that the trust policy of the role requires.
 * `--s3-sts-endpoint` uses another STS endpoint than the one of AWS, such as the one of a MinIO server, given as a URL. Without it, the global AWS endpoint is used, or the one of the authentication region.
 
-Before canary 2.4.2.100 (2026-12-12), assuming a role is only supported by the AWS client, so it cannot be combined with `--s3-client=minio`.
+Before canary 2.4.2.100 (2026-12-12) and beta 2.4.2.1, assuming a role is only supported by the AWS client, so it cannot be combined with `--s3-client=minio`.
 
-From canary 2.4.2.100 (2026-12-12), the role can also be assumed with an OpenID Connect token instead of an access key, for storage that gives roles to users of an identity provider, such as AWS with an OpenID Connect provider, or Ceph RGW or RustFS with Keycloak. Give the file that holds the token with `--s3-web-identity-token-file`, together with `--s3-assume-role-arn`. Duplicati then assumes the role with `AssumeRoleWithWebIdentity`, and the access key and secret are not needed. The file is read again each time the credentials of the role are renewed, so it can be a file that is replaced while the backup runs, such as the service account token that Kubernetes mounts in a pod, or one that an OpenID client keeps up to date. For a storage server other than AWS, give the URL of its STS with `--s3-sts-endpoint`.
+From canary 2.4.2.100 (2026-12-12) and beta 2.4.2.1, the role can also be assumed with an OpenID Connect token instead of an access key, for storage that gives roles to users of an identity provider, such as AWS with an OpenID Connect provider, or Ceph RGW or RustFS with Keycloak. Give the file that holds the token with `--s3-web-identity-token-file`, together with `--s3-assume-role-arn`. Duplicati then assumes the role with `AssumeRoleWithWebIdentity`, and the access key and secret are not needed. The file is read again each time the credentials of the role are renewed, so it can be a file that is replaced while the backup runs, such as the service account token that Kubernetes mounts in a pod, or one that an OpenID client keeps up to date. For a storage server other than AWS, give the URL of its STS with `--s3-sts-endpoint`.
 
 `--s3-web-identity-token-file` cannot be used without `--s3-assume-role-arn`, nor together with `--s3-assume-role-external-id`, as a role assumed with a web identity token takes no external id. If the token file is missing, cannot be read or is empty, the operation stops with an error that names the file.
