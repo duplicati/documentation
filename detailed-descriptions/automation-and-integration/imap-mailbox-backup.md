@@ -7,7 +7,7 @@ description: This page describes how to back up the messages of an IMAP mailbox 
 Duplicati can back up the messages of a mailbox directly from the mail server with IMAP. The mailbox is added to a backup as a [remote source](../configuration-and-management/remote-sources.md). The messages are restored as `.eml` files, which most mail programs can open.
 
 {% hint style="info" %}
-IMAP mailbox backup is available from canary 2.4.2.102 (2026-12-26).
+IMAP mailbox backup is available from canary 2.4.2.102 (2026-12-26) and beta 2.4.2.2.
 {% endhint %}
 
 For Microsoft 365 and Google Workspace, there are also separate sources that cover more than mail. See [Microsoft 365 backup and restore](office-365-backup-and-restore.md) and [Google Workspace backup and restore](google-workspace-backup-and-restore.md).
