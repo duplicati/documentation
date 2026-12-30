@@ -123,7 +123,7 @@ It is also possible to use one of the other secret providers, such as one that f
 
 ## Backing up the files of the host
 
-To back up the files of the host, mount them into the container, such as with `-v /:/source`, and choose the mounted folder as the source. The host's files then also include the container's own files, such as the temporary files of the running backup, which makes the source grow without end. From canary 2.4.2.100 (2026-12-12), Duplicati finds the folders of its own container from `/proc/self/mountinfo` and leaves them out of the backup, with an information message in the log. Nothing changes outside a container.
+To back up the files of the host, mount them into the container, such as with `-v /:/source`, and choose the mounted folder as the source. The host's files then also include the container's own files, such as the temporary files of the running backup, which makes the source grow without end. From canary 2.4.2.100 (2026-12-12) and beta 2.4.2.1, Duplicati finds the folders of its own container from `/proc/self/mountinfo` and leaves them out of the backup, with an information message in the log. Nothing changes outside a container.
 
 ## Read locked files
 

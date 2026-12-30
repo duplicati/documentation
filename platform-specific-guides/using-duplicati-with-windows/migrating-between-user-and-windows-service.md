@@ -30,7 +30,7 @@ All the configuration is stored in the data folder, which holds the [server data
 
 If the service was first installed with a version older than 2.1.0.108, the service data folder can instead be `C:\Windows\System32\config\systemprofile\AppData\Local\Duplicati`. If you have set `--server-datafolder` or `DUPLICATI_HOME`, use that folder instead. See the [database location](../../detailed-descriptions/database-and-storage/the-server-database.md#database-location) section for details.
 
-From canary 2.4.2.100 (2026-12-12), a server on Windows that has no backups warns when it finds a server database in another data folder: the folder of the service, or `AppData\Local\Duplicati` or `AppData\Roaming\Duplicati` in a user profile it can read. The warning names the folder and links to this guide. It is removed once the server has a backup. Nothing is moved automatically.
+From canary 2.4.2.100 (2026-12-12) and beta 2.4.2.1, a server on Windows that has no backups warns when it finds a server database in another data folder: the folder of the service, or `AppData\Local\Duplicati` or `AppData\Roaming\Duplicati` in a user profile it can read. The warning names the folder and links to this guide. It is removed once the server has a backup. Nothing is moved automatically.
 
 ## Why the database must be decrypted
 
@@ -216,7 +216,7 @@ The server database stores the path of the local database for each backup. Backu
 
 For each backup, open "Database" from the backup's menu and look at the path under "Placement". If it points to the old data folder, change it to the same file name in the new data folder and click "Save". Do not use "Move existing database", as the file has already been moved.
 
-If the path is wrong, Duplicati creates a new, empty database there, and the backup fails with a message that starts with "Found ... remote files that are not recorded in local storage". From canary 2.4.2.101 (2026-12-18), the message says that the local database is empty. Correct the path as described above, and run the backup again. If the old folder was not renamed, the backup instead continues to use the database in the old folder, which is why renaming it is recommended.
+If the path is wrong, Duplicati creates a new, empty database there, and the backup fails with a message that starts with "Found ... remote files that are not recorded in local storage". From canary 2.4.2.101 (2026-12-18) and beta 2.4.2.2, the message says that the local database is empty. Correct the path as described above, and run the backup again. If the old folder was not renamed, the backup instead continues to use the database in the old folder, which is why renaming it is recommended.
 
 {% hint style="warning" %}
 Do not use "Repair" or change the destination to a new folder to get past this message. Repair does not correct the path, and can delete remote files that the database does not know. With a new folder, the backup starts over without the existing versions.
@@ -226,7 +226,7 @@ Do not use "Repair" or change the destination to a new folder to get past this m
 
 The backups are the same after the migration, but they now run as a different account:
 
-- **Source paths**: Entries such as `%MY_DOCUMENTS%`, `%DESKTOP%` and `%HOME%` are resolved for the account running Duplicati. As a service, they no longer point to the user's folders. Replace them with full paths, such as `C:\Users\<username>\Documents`. From canary 2.4.2.101 (2026-12-18), the service also offers the home folder of each user as a source, such as "Home (alice)", which is stored as `%USER_HOME_alice%` and points to the same folder for the user and the service. See [Backing up the files of the users](run-duplicati-as-a-windows-service.md#backing-up-the-files-of-the-users).
+- **Source paths**: Entries such as `%MY_DOCUMENTS%`, `%DESKTOP%` and `%HOME%` are resolved for the account running Duplicati. As a service, they no longer point to the user's folders. Replace them with full paths, such as `C:\Users\<username>\Documents`. From canary 2.4.2.101 (2026-12-18) and beta 2.4.2.2, the service also offers the home folder of each user as a source, such as "Home (alice)", which is stored as `%USER_HOME_alice%` and points to the same folder for the user and the service. See [Backing up the files of the users](run-duplicati-as-a-windows-service.md#backing-up-the-files-of-the-users).
 - **Network drives**: Mapped drive letters belong to the user session and do not exist for the service. Use UNC paths (`\\server\share`), and make sure the account has access to the share, or use a remote `SMB` source or destination.
 - **Locked files**: The service has the privileges needed to read locked files and [uses VSS by default](./#handling-locked-files). A regular user does not, so after moving to the user context, locked files and files belonging to other users are skipped with warnings.
 - **Credential Manager**: Secrets stored in the Windows Credential Manager, such as those used by a [secret provider](../../detailed-descriptions/security-and-secrets/using-the-secret-provider/local-providers.md), are per account and must be created again for the new account.
