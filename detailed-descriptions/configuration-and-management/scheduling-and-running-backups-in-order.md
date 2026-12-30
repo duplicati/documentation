@@ -12,7 +12,7 @@ All backups on a server share one queue. By default only one task runs at a time
 
 ## Running several tasks at the same time
 
-From canary 2.4.2.101 (2026-12-18) and beta 2.4.2.2, the server can run more than one task from the queue at the same time. Set the number on the "Settings" page under "Tasks that run at the same time". It is stored in the `max-concurrent-tasks` server setting, and the default is 1, which runs one task at a time as before. A larger number lets backups that do not depend on each other finish sooner, for example backups to different destinations, at the cost of more load on the computer, the disks and the network.
+From canary 2.4.2.101 (2026-12-18), the server can run more than one task from the queue at the same time. Set the number on the "Settings" page under "Tasks that run at the same time". It is stored in the `max-concurrent-tasks` server setting, and the default is 1, which runs one task at a time as before. A larger number lets backups that do not depend on each other finish sooner, for example backups to different destinations, at the cost of more load on the computer, the disks and the network.
 
 The queue still decides which task starts next. When a place is free, the first task in the queue that can run is started:
 
