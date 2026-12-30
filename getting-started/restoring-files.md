@@ -64,7 +64,7 @@ To find a file without browsing the folders, enter part of its name in the searc
 
 ### Versions with skipped files
 
-A file that cannot be read during a backup, for example because another program has locked it, is left out of that version, and the backup completes with a warning. From canary 2.4.2.102 (2026-12-26), each version records this. The version list then shows the number of files and folders that were left out, such as "(3 skipped)", and a message below the list explains it for the selected version. An older version may still have the files, so select one of those to restore them.
+A file that cannot be read during a backup, for example because another program has locked it, is left out of that version, and the backup completes with a warning. From canary 2.4.2.102 (2026-12-26) and beta 2.4.2.2, each version records this. The version list then shows the number of files and folders that were left out, such as "(3 skipped)", and a message below the list explains it for the selected version. An older version may still have the files, so select one of those to restore them.
 
 A second message tells when the backup had problems with files or folders that are in the version, such as metadata that could not be read.
 

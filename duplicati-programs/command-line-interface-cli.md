@@ -211,7 +211,7 @@ A related operation is the "compare" command, which will show a summary of diffe
 
 ## List failed paths
 
-From canary 2.4.2.102 (2026-12-26), each version records the source files and folders that the backup could not read. The `list` and `list-filesets` commands show the number of them after the version, such as `, 1 skipped`. To see which files they are, use the list-failed-paths command:
+From canary 2.4.2.102 (2026-12-26) and beta 2.4.2.2, each version records the source files and folders that the backup could not read. The `list` and `list-filesets` commands show the number of them after the version, such as `, 1 skipped`. To see which files they are, use the list-failed-paths command:
 
 ```
 duplicati-cli list-failed-paths <remote url> [<version>] <options>
