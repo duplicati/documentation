@@ -30,6 +30,21 @@ You can now specify multiple urls, using the options:
 
 These two options greatly simplify sending notifications to multiple destinations. Additionally, the options make it possible to send both the form-encoded result in text format as well as in JSON format.
 
+### Heartbeat monitoring (missed backups)
+
+A report is only sent when a backup runs. To be alerted when a scheduled backup stops running altogether, point the HTTP notification at a heartbeat monitor (dead man's switch) and send it only on success. The monitor raises an alert when the expected ping does not arrive in time, which covers failed backups and backups that never started.
+
+For start and failure signals while a backup runs, see [Heartbeat monitoring](sending-live-status-reports.md#heartbeat-monitoring) in Sending live status reports. The setup below needs no keyword matching: the monitor only has to receive a request.
+
+This works with any [Healthchecks.io](https://healthchecks.io)-compatible ping URL, for example from Healthchecks.io or [Heartbell](https://heartbell.dev/?ref=duplicati-docs):
+
+```
+--send-http-url=https://hc-ping.com/<uuid>
+--send-http-level=Success,Warning
+```
+
+The ping URL accepts the default POST with the report as the body, so no message template is needed. Set the monitor's expected interval to match the backup schedule, plus some grace time for long backups. Treat the ping URL as a secret: anyone who has it can mark the backup as healthy.
+
 ### Authentication
 
 If the server requires a username and password, put them in the URL, for example `https://user:password@example.com/report`. From canary 2.4.1.102 and stable 2.4.1.1, they are sent as HTTP Basic authentication, and are left out of the request URL and the logs. Earlier versions ignored them.
