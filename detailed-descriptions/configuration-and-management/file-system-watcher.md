@@ -74,5 +74,5 @@ The watcher keeps the changes it records in memory, and writes them to a trackin
 
 ## Related options
 
-* `--changed-files` lets a script give a backup the list of changed files, for setups where another tool already knows what changed.
+* `--changed-files-list` lets a script give a backup the list of changed paths, for setups where another tool already knows what changed. See [Change lists](change-lists.md).
 * `--usn-policy` uses the NTFS change journal on Windows, which also avoids a full scan, and is kept by the file system while Duplicati is not running.
