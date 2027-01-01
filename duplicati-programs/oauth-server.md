@@ -30,7 +30,14 @@ The environment variable `DUPLICATI_OAUTH_SERVICE` changes the default service f
 
 If you are using the UI, you can click the `AuthID` label/link to start the process. Once you complete it, the UI will automatically fill in the ID, no interaction required.
 
-If you want to remove access, you can either revoke a specific AuthID at the same place where you created it, using the [revoke AuthID feature](https://duplicati-oauth-handler.appspot.com/revoke). You can also go to the provider, say Dropbox or OneDrive, and remove the authorization for Duplicati, which will immediately revoke all tokens issued for your account.
+## Removing access
+
+Deleting a backup in Duplicati does not revoke its AuthID. The same AuthID can be used by several backups, so Duplicati leaves it alone, and it keeps working for anyone who has a copy of it. When an AuthID is no longer needed, or may have been seen by someone else, remove the access yourself in one of these ways:
+
+* **Revoke the AuthID** at the service that created it: the [revoke page of the default service](https://duplicati-oauth-handler.appspot.com/revoke), or the [revoke page of the newer service](https://oauth-service.duplicati.com/revoke). This deletes the stored token, so no new access tokens are issued for that AuthID. Every backup that uses the AuthID stops working and needs a new one. An access token that was already issued keeps working until it expires.
+* **Remove the authorization for Duplicati at the provider**, say Dropbox or OneDrive, in the security settings of your account. This immediately revokes all tokens issued for your account, so it also stops the other backups that use the account.
+
+An AuthID that starts with `v2:` holds the token itself and nothing is stored at the service, so it can only be revoked at the provider. The [pCloud](../backup-destinations/provider-specific-destinations/pcloud-destination.md) destination uses such AuthIDs.
 
 ## Self-hosted server
 
